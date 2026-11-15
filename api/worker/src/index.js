@@ -18,8 +18,10 @@
  * the player's device and the server does only cheap, constant-time work.
  *
  * Secrets (wrangler secret): PEPPER, SESSION_SECRET.   Vars: ALLOWED_ORIGINS (comma list).
- * Binding: DB (D1).
+ * Binding: DB (D1).   Game routes (runs, boards, friends, challenges, teams) live in game.js.
  */
+
+import { gameRoutes } from './game.js';
 
 const enc = new TextEncoder();
 const USER_RE = /^[A-Za-z0-9_]{3,20}$/;
@@ -151,10 +153,10 @@ function reply(request, env, status, body, extraHeaders) {
   });
 }
 
-async function readJson(request) {
+async function readJson(request, max = MAX_BODY) {
   if (!(request.headers.get('Content-Type') || '').includes('application/json')) throw new HttpError(415, 'unsupported_media_type');
   const text = await request.text();
-  if (text.length > MAX_BODY) throw new HttpError(413, 'body_too_large');
+  if (text.length > max) throw new HttpError(413, 'body_too_large');
   try { return JSON.parse(text); } catch { throw new HttpError(400, 'bad_json'); }
 }
 
@@ -233,13 +235,26 @@ async function logoutAll(request, env) {
   return [200, { ok: true }];
 }
 
+const GAME = gameRoutes({ HttpError, requireUser, readJson, now, hmac, b64url, unb64url, safeEqual, randHex, throttleHit });
+
 const ROUTES = {
   'GET /api/health': async () => [200, { ok: true, service: 'bondam-run-api' }],
   'POST /api/register': register,
   'POST /api/login': login,
   'GET /api/me': me,
   'POST /api/logout-all': logoutAll,
+  ...GAME.routes,
 };
+
+function route(method, path) {
+  const exact = ROUTES[`${method} ${path}`];
+  if (exact) return { handler: exact, args: [] };
+  for (const [re, handler] of GAME.patterns) {
+    const m = re.exec(`${method} ${path}`);
+    if (m) return { handler, args: m.slice(1) };
+  }
+  return null;
+}
 
 export default {
   async fetch(request, env, ctx) {
@@ -247,12 +262,13 @@ export default {
     try {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request, env) });
       if (url.pathname === '/') return reply(request, env, 200, { name: 'bondam-run-api' });
-      const handler = ROUTES[`${request.method} ${url.pathname}`];
-      if (!handler) {
-        const known = Object.keys(ROUTES).some((r) => r.endsWith(` ${url.pathname}`));
+      const found = route(request.method, url.pathname);
+      if (!found) {
+        const known = Object.keys(ROUTES).some((r) => r.endsWith(` ${url.pathname}`))
+          || GAME.patterns.some(([re]) => ['GET', 'POST'].some((m) => re.test(`${m} ${url.pathname}`)));
         throw new HttpError(known ? 405 : 404, known ? 'method_not_allowed' : 'not_found');
       }
-      const [status, body] = await handler(request, env, ctx);
+      const [status, body] = await found.handler(request, env, ctx, ...found.args);
       return reply(request, env, status, body);
     } catch (e) {
       if (e instanceof HttpError) {
