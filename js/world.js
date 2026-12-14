@@ -98,10 +98,17 @@ if(GOOD.includes(type)||BAD.includes(type)){const h=new THREE.Mesh(gHalo,GOOD.in
 m.position.x=D+lane*LW;r.g.add(m);r.items.push({type,lane,m,done:false,x:lane*LW,tx:lane*LW,trig:0,gx:m.userData.gx||0,gw:m.userData.gw||5.2,kd:m.userData.kind||'',tr:m.userData.tier||0,alt:type=='idli'?RND():0})}
 function gen(r,empty){r.items.forEach(i=>r.g.remove(i.m));r.items=[];RND=genSeed==null?Math.random:mulberry((genSeed^Math.imul(++genN,0x9E3779B1))>>>0);if(empty)return;
 const L=[-1,0,1];for(let i=2;i>0;i--){const j=RND()*(i+1)|0,x=L[i];L[i]=L[j];L[j]=x}
+<<<<<<< HEAD
 if(!DELHI&&RND()<.04){add(r,RND()<.5?'knife':'panipuri',L[0]);return}
 if(!CHASE&&dist>100&&RND()<.06){add(r,'sauce',L[0]);return}
 if(!CHASE&&dist>150&&RND()<.05){add(r,POWER[RND()*3|0],L[0]);return}
 if(!DELHI&&dist>200&&RND()<.025){add(r,'souv',L[0]);return}
+=======
+if(RND()<.04){add(r,RND()<.5?'knife':'panipuri',L[0]);return}
+if(!CHASE&&dist>100&&RND()<.06){add(r,'sauce',L[0]);return}
+if(!CHASE&&dist>150&&RND()<.05){add(r,POWER[RND()*3|0],L[0]);return}
+if(dist>200&&RND()<.025){add(r,'souv',L[0]);return}
+>>>>>>> b7d4189097bffb47ee3da33a3e5707bb46e13d53
 if(FEST){if(RND()<.75)add(r,'coin',L[0]);if(RND()<.4)add(r,'coin',L[1]);if(RND()<.12)add(r,'low',L[2]);return}
 const p=FZ?.3+RND()*.7:RND();
 if(dist>oilStart&&RND()<Math.min(.28,.06+(dist-oilStart)/4500)){add(r,'vada',L[0]);return}

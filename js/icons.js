@@ -12,8 +12,11 @@ zap:{p:sphP,yb:-.85,yt:.85,sx:1,sz:1,col:0xffcf3f,lc:0xc98a30,ro:.4,me:.4,L:bL,E
 grill:{p:sphP,yb:-.85,yt:.85,sx:1,sz:1,col:0x7a3b1f,lc:0xc98a30,ro:.85,me:0,L:bL,E:{x:.28,y:.18,r:.13},sc:.62,acc:['marks']},
 party:{p:sphP,yb:-.85,yt:.85,sx:1,sz:1,col:0xc98a30,lc:0xc98a30,ro:.55,me:0,L:bL,E:{x:.28,y:.18,r:.13},sc:.62,acc:['hat']},
 mystery:{p:sphP,yb:-.85,yt:.85,sx:1,sz:1,col:0x6a3fb0,lc:0x6a3fb0,ro:.25,me:.6,L:bL,E:{x:.28,y:.18,r:.13},sc:.62,acc:['stars']},
+<<<<<<< HEAD
 trail:{p:sphP,yb:-.85,yt:.85,sx:1,sz:1,col:0xd9a04b,lc:0xc98a30,ro:.55,me:0,L:bL,E:{x:.28,y:.18,r:.13},sc:.62,acc:[]},
 sunset:{p:sphP,yb:-.85,yt:.85,sx:1,sz:1,col:0xe48b52,lc:0xc98a30,ro:.55,me:0,L:bL,E:{x:.28,y:.18,r:.13},sc:.62,acc:[]},
+=======
+>>>>>>> b7d4189097bffb47ee3da33a3e5707bb46e13d53
 chilli:{p:t=>Math.sqrt(Math.max(0,1-Math.pow(2*t-1,2)))*.58,yb:-.98,yt:.98,sx:1,sz:1,col:0xd9a238,lc:0xd9a238,ro:.7,me:0,L:{hx:.22,hy:-.86,ax:.6,ay:.12},E:{x:.2,y:.28,r:.13},sc:.55,acc:['stem']},
 kaapi:{pts:[[0,.5],[.04,.78],[.12,.9],[.22,1.0],[.26,.52],[.5,.54],[1,.6]],yb:-.66,yt:.675,sx:1,sz:1,col:0xd2d6dc,lc:0xc98a30,ro:.28,me:.4,L:{hx:.34,hy:-.6,ax:.64,ay:.1},E:{x:.2,y:.15,r:.12},sc:.5,acc:['froth']},
 turtle:{p:t=>Math.sqrt(Math.max(0,1-t*t)),yb:-.04,yt:.74,sx:1.05,sz:1.2,col:0x3a7a2a,lc:0x8fc24a,ro:.55,me:0,L:{hx:.55,hy:-.1,hz:-.55,ax:.62,ay:-.1,az:.6},E:{x:.17,y:.3,r:.1},sc:.7,acc:['shellrim','tail']}};
@@ -49,12 +52,15 @@ function addLimbs(g,mat,o){mat=mat||orbM.skin;o=o||{};const hx=o.hx!==undefined?
 [-ax,ax].forEach(x=>{const sh=new THREE.Group();sh.position.set(x,ay,o.az||0);sh.add(bo(new THREE.CylinderGeometry(.08,.06,.5,8),(x>0&&o.matR?o.matR:mat),0,-.25,0));sh.add(bo(new THREE.SphereGeometry(.09,8,6),(x>0&&o.matR?o.matR:mat),0,-.5,0));g.add(sh);arms.push(sh)});
 g.userData.legs=legs;g.userData.arms=arms}
 if(k=='bonda'){g.add(bo(new THREE.SphereGeometry(.85,14,10),orbM.skin,0,0,0));[-.28,.28].forEach(x=>{g.add(bo(new THREE.SphereGeometry(.13,8,6),orbM.white,x,.18,.74));g.add(bo(new THREE.SphereGeometry(.06,6,4),orbM.black,x,.18,.86))});addLimbs(g);g.scale.setScalar(.62)}
+<<<<<<< HEAD
 else if(k=='trail'||k=='sunset'){const trail=k=='trail',skin=M(trail?0xd9a04b:0xe48b52,{roughness:.55}),accent=M(trail?0x32825a:0x9146a5,{roughness:.7});
 g.add(bo(new THREE.SphereGeometry(.85,14,10),skin,0,0,0));
 const band=bo(new THREE.TorusGeometry(.79,.095,8,24),accent,0,.38,0);band.rotation.x=Math.PI/2;g.add(band);
 if(trail){const brim=bo(new THREE.CylinderGeometry(.66,.66,.08,18),accent,0,.73,0);g.add(brim);g.add(bo(new THREE.CylinderGeometry(.4,.5,.25,18),accent,0,.85,0))}
 else{const scarf=bo(new THREE.TorusGeometry(.65,.11,8,24),accent,0,-.55,0);scarf.rotation.x=Math.PI/2;g.add(scarf);const tail=bo(new THREE.BoxGeometry(.28,.65,.1),accent,.5,-.75,-.4);tail.rotation.z=.35;g.add(tail)}
 [-.28,.28].forEach(x=>{g.add(bo(new THREE.SphereGeometry(.13,8,6),orbM.white,x,.18,.74));g.add(bo(new THREE.SphereGeometry(.06,6,4),orbM.black,x,.18,.86))});addLimbs(g,skin);g.scale.setScalar(.62)}
+=======
+>>>>>>> b7d4189097bffb47ee3da33a3e5707bb46e13d53
 else if(k=='zap'){g.add(bo(new THREE.SphereGeometry(.85,14,10),M(0xffcf3f,{metalness:.4,emissive:0x5a3a00}),0,0,0));const bolt=bo(new THREE.OctahedronGeometry(.34,0),M(0x3f6fe0,{emissive:0x0a1a55}),0,.74,0);bolt.scale.set(.6,1.4,.45);g.add(bolt);[-.28,.28].forEach(x=>{g.add(bo(new THREE.SphereGeometry(.12,8,6),orbM.white,x,.16,.7));g.add(bo(new THREE.SphereGeometry(.055,6,4),orbM.black,x,.16,.82))});addLimbs(g);g.scale.setScalar(.62)}
 else if(k=='turtle'){const sh=document.createElement('canvas');sh.width=sh.height=256;const sg=sh.getContext('2d');sg.fillStyle='#17400f';sg.fillRect(0,0,256,256);sg.strokeStyle='#17400f';sg.lineWidth=6;[[128,128],[128,50],[128,206],[60,89],[196,89],[60,167],[196,167]].forEach(h=>{sg.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;sg.lineTo(h[0]+Math.cos(a)*42,h[1]+Math.sin(a)*42)}sg.closePath();sg.fillStyle='hsl('+(100+Math.random()*12)+',48%,'+(30+Math.random()*10)+'%)';sg.fill();sg.stroke()});
 const shellM=new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(sh),roughness:.55}),skn=M(0x8fc24a,{roughness:.6});
@@ -109,7 +115,11 @@ else if(k=='palette'){const p=bo(new THREE.CylinderGeometry(.62,.62,.1,28),orbM.
 else if(k=='anvil'){const ir=M(0x4a4f5a,{metalness:.7,roughness:.35});g.add(bo(new THREE.BoxGeometry(1.1,.3,.5),ir,0,.25,0));const horn=bo(new THREE.ConeGeometry(.22,.55,12),ir,.78,.28,0);horn.rotation.z=-Math.PI/2;g.add(horn);g.add(bo(new THREE.BoxGeometry(.4,.4,.36),ir,0,-.1,0));g.add(bo(new THREE.BoxGeometry(.9,.18,.5),ir,0,-.38,0));g.add(bo(new THREE.BoxGeometry(.5,.05,.4),orbM.gold,-.15,.42,0))}
 else if(k=='gift'){g.add(bo(new THREE.BoxGeometry(1,.75,.8),M(0x7d49d0,{roughness:.6}),0,-.2,0));g.add(bo(new THREE.BoxGeometry(1.1,.22,.9),M(0x9b6ee6,{roughness:.6}),0,.25,0));g.add(bo(new THREE.BoxGeometry(.2,.99,.92),orbM.gold,0,-.06,0));[-1,1].forEach(s=>{const lp=bo(new THREE.TorusGeometry(.17,.06,8,14),orbM.gold,s*.17,.5,0);lp.rotation.y=s*.5;g.add(lp)})}
 g.rotation.set(-.16,.5,0);return g}
+<<<<<<< HEAD
 const ORBK=['bonda','zap','turtle','chilli','kaapi','lifesaver','basket','people','swords','sliders','id','flag','medal','coin','spin','trophy','target','event','grill','party','mystery','knife','panipuri','merge','calendar','palette','anvil','gift','trail','sunset'];
+=======
+const ORBK=['bonda','zap','turtle','chilli','kaapi','lifesaver','basket','people','swords','sliders','id','flag','medal','coin','spin','trophy','target','event','grill','party','mystery','knife','panipuri','merge','calendar','palette','anvil','gift'];
+>>>>>>> b7d4189097bffb47ee3da33a3e5707bb46e13d53
 const IS=new THREE.Scene();IS.add(new THREE.HemisphereLight(0xffffff,0x333333,1.15));const idl=new THREE.DirectionalLight(0xffffff,.55);idl.position.set(1,2,3);IS.add(idl);
 const ORB={};ORBK.forEach(k=>{const g=mkOrb(k);g.visible=false;IS.add(g);ORB[k]=g});
 const icam=new THREE.PerspectiveCamera(32,1,.1,10);icam.position.set(0,.12,3.1);icam.lookAt(0,0,0);

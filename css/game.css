@@ -53,6 +53,7 @@ body.playing #pbtn{display:block}
 @media(prefers-reduced-motion:reduce){.collect-fx{display:none}#gb.urgent{animation:none}}
 #say{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12vh);left:50%;transform:translateX(-50%);max-width:80vw;padding:12px 24px;background:#fff8c8;color:#3a1c00;border:4px solid #3a1c00;border-radius:22px;font-weight:900;font-size:clamp(18px,4.5vw,32px);z-index:4;display:none;text-align:center}
 #say::after{content:"";position:absolute;bottom:-20px;left:50%;border:10px solid transparent;border-top-color:#3a1c00}
+<<<<<<< HEAD
 #pilotHud{display:none;position:fixed;left:50%;transform:translateX(-50%);z-index:4;width:max-content;max-width:96vw;padding:5px 10px;border:1px solid #fff7;border-radius:10px;background:#1a0f08e8;color:#fff3d6;text-align:center;text-shadow:0 1px 2px #000;font-weight:800;pointer-events:auto}
 #pilotHud{top:calc(env(safe-area-inset-top,0px) + min(200px,calc(22.4vw + 46px)));font-size:clamp(11px,2.7vw,15px);pointer-events:none}
 #pilotCredit{display:none;margin-top:3px;font-size:clamp(9px,2.4vw,11px);line-height:1.2;pointer-events:auto}
@@ -83,6 +84,8 @@ body.delhi-pilot #cap{display:none}
 .route-entry-body{min-width:0}.route-entry b,.route-entry small{display:block}.route-entry small{margin-top:4px;color:var(--mute);line-height:1.35}
 .route-spice span{font-weight:800}
 @media(max-width:420px){.route-entry{grid-template-columns:76px minmax(0,1fr);gap:8px}.route-entry button{grid-column:2;justify-self:start}}
+=======
+>>>>>>> b7d4189097bffb47ee3da33a3e5707bb46e13d53
 
 /* ---------- intro cinematic ---------- */
 body.intro #sc,body.intro #cn,body.intro #mid,body.intro #bonda,body.intro #fl,body.intro #al,body.intro #buffs,body.intro #pbtn{display:none!important}
@@ -101,7 +104,10 @@ body.intro #skip{opacity:.8}
 .btn2{background:#ffe1a8!important}
 #go{background:linear-gradient(transparent 25%,rgba(20,10,4,.92));justify-content:flex-end;padding-bottom:max(5vh,env(safe-area-inset-bottom,0px))}
 #go h1{font-size:clamp(30px,7vw,60px)}
+<<<<<<< HEAD
 #pilotCelebrate{display:block;color:#ffe18a;font-weight:800;margin:6px 0}
+=======
+>>>>>>> b7d4189097bffb47ee3da33a3e5707bb46e13d53
 #fin{max-width:min(460px,92vw);width:100%}
 .dm{font-weight:900;font-size:clamp(16px,4vw,21px);color:var(--ac);margin-bottom:10px;text-shadow:0 2px 0 #0008}
 .gst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 auto 10px}
@@ -237,7 +243,11 @@ textarea.in{font-size:12px;resize:vertical}
 .gbody{display:block;min-width:0}.gbody b{display:block;font-size:11px;line-height:1.15;overflow-wrap:anywhere}.gbody .sub{display:block;font-size:9px;font-weight:600;line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
 .gic{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;background:#ffffffa8;font-size:18px;line-height:1}
 @media (max-width:380px){.guide-controls{grid-template-columns:1fr}.guide-tab{font-size:11px}.gap-labels{font-size:8px}.glist{grid-template-columns:1fr}}
+<<<<<<< HEAD
 .hm{display:flex;flex-direction:column;gap:8px;width:100%;max-width:540px;min-height:100%;margin:0 auto}
+=======
+.hm{display:flex;flex-direction:column;gap:8px;width:100%;max-width:540px;height:100%;max-height:680px;margin:auto}
+>>>>>>> b7d4189097bffb47ee3da33a3e5707bb46e13d53
 .ibn{display:flex;align-items:center;gap:8px;background:var(--hl);border:1px solid var(--hl-line);color:var(--ink);border-radius:14px;padding:8px 10px;font-size:12px;font-weight:700;text-align:left}
 .ibn span{flex:1;line-height:1.3}
 .stage{position:relative;flex:1 1 auto;min-height:120px}
