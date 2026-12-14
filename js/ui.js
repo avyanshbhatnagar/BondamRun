@@ -18,7 +18,6 @@ const strip='<div class="today">'
 +'<button class="tcard tc-spin'+(t?'':' ready')+'" data-a="spin"><b class="orb" data-k="spin"></b><span><b>Free Spin</b><small>'+(t?'In '+Math.floor(t/36e5)+'h '+Math.floor(t%36e5/6e4)+'m':'Ready!')+'</small></span></button></div>';
 return '<div class="hm">'+(chBanner||installBanner())+strip
 +'<div class="stage"><button class="help" data-a="tab:guide" aria-label="How to Play">?</button><div class="hero"><div class="tw"></div><div class="hc" data-a="secrettap"><b class="orb" data-k="'+C.i+'"></b></div></div><button class="cname" data-a="tab:shop">'+esc(C.n)+'<small>Change ▸</small></button></div>'
-<<<<<<< HEAD
 +'<section class="delhi-card"><div class="delhi-card-top"><span class="delhi-tag">🏁 City Route Pilot</span></div><div class="delhi-route-art" aria-hidden="true"><span>🇮🇳</span><i></i><span>🏰</span></div><h2>India Gate to Red Fort</h2><p>A high-speed Delhi chase with real road turns.</p><div class="delhi-facts"><span>🛣️ 6.76 km</span><span>🏆 '+(delhiAwarded?'Completed ✓':'First Finish: '+DelhiPilot.finishReward(DelhiRoute.data.distance)+' GC')+'</span></div><button class="pb wide" data-a="delhi">Run the Route →</button><button class="mini route-list-link" data-a="tab:routes">Explore All Routes</button><small>Starts and ends near the landmarks · Independent of Daily Tawa</small></section>'
 +'<div class="low"><div class="bestrow">'+chip('🏁 Best '+fmt(best)+' m','gold')+(on?chip(DIV_IC[prof.division]+' '+esc(prof.name)+' League'):'')+'</div><div class="ms" style="--msf:'+Math.max(0,Math.min(1,(best-500)/1500)).toFixed(3)+'">'+[500,1000,1500,2000].map(m=>'<i class="nd'+(best>=m?' on':'')+'" title="'+m+' m milestone">'+(m<1000?m:m/1000+'K')+'</i>').join('')+'</div>'
 +'<div class="rw"><button class="modechip'+(md.length?' on':'')+'" data-a="tab:md"><span class="em">🎛️</span><span>Modes<small>'+(md.length?esc(md.join(' + ')):'Standard')+'</small></span></button><button class="pb" data-a="play">▶ Play</button></div></div></div>'}
@@ -56,11 +55,6 @@ function routesPage(){
 const options=[['featured','Featured'],['spice-up','Spice: Low to High'],['spice-down','Spice: High to Low'],['distance-up','Distance: Short to Long'],['distance-down','Distance: Long to Short']];
 return '<div class="route-heading">'+sec('🏁','World Routes')+'<details class="route-info"><summary aria-label="World Routes information">ⓘ</summary><div>Map data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Routes via <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM</a>. Scenery and hills are illustrative; traffic is not live. Spice levels are based on distance. Check local access and conditions before visiting.</div></details></div><label class="route-sort">Sort By <select class="in" onchange="sortRoutes(this.value)">'+options.map(o=>'<option value="'+o[0]+'"'+(routeSort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><div class="route-list" id="routeList">'+routeEntries()+'</div><div class="acts">'+btn('tab:home','← Back to Home','alt')+'</div>'
 }
-=======
-+'<div class="low"><div class="bestrow">'+chip('🏁 Best '+fmt(best)+' m','gold')+(on?chip(DIV_IC[prof.division]+' '+esc(prof.name)+' League'):'')+'</div><div class="ms" style="--msf:'+Math.max(0,Math.min(1,(best-500)/1500)).toFixed(3)+'">'+[500,1000,1500,2000].map(m=>'<i class="nd'+(best>=m?' on':'')+'" title="'+m+' m milestone">'+(m<1000?m:m/1000+'K')+'</i>').join('')+'</div>'
-+'<div class="rw"><button class="modechip'+(md.length?' on':'')+'" data-a="tab:md"><span class="em">🎛️</span><span>Modes<small>'+(md.length?esc(md.join(' + ')):'Standard')+'</small></span></button><button class="pb" data-a="play">▶ Play</button></div></div></div>'}
-function lockMsg(c){if(c.req=='secret')return'🔒 Secret: hidden on Home';if(c.req=='merge')return'🔒 Made in the Merger';const q=QST.find(x=>x.id==c.req);return'🔒 Quest: '+(q?q.n:'Special Event')}
->>>>>>> b7d4189097bffb47ee3da33a3e5707bb46e13d53
 function hasImm(c,type){const im=c&&c.imm;if(!im)return false;return Array.isArray(im)?im.includes(type):im==type}
 function upgLv(i){return upg[i]||0}
 function upgCost(i){const l=upgLv(i);return{gc:300*(l+1),kn:l+1,pp:Math.floor((l+1)/2)}}
@@ -137,7 +131,6 @@ function menu(){$('pg').scrollTop=0;$('pg').className=tab=='home'?'homepg':'';co
 const who=online()?esc(acct.user.username):'Guest',sub=online()&&prof?DIV_IC[prof.division]+' '+prof.name:(ACCT_API?'Tap to Sign In':'Solo Player');
  $('top').innerHTML='<button class="av'+(tab=='me'?' on':'')+'" data-a="tab:me"><b class="orb" data-k="'+CH[sel].i+'"></b><span>'+who+'<small>'+sub+'</small></span></button>'+pill('coin',fmt(gc),'GC','GC: coins you have banked')+pill('knife',knives,'Knives','Knives: used for Anvil upgrades')+pill('panipuri',panipuris,'Puris','Panipuris: used for Anvil upgrades')+'<button class="pl gear'+(MUTE?' muted':'')+'" data-a="mus" aria-label="'+(MUTE?'Turn Sound On':'Turn Sound Off')+'"><svg class="sound-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3z"/>'+(MUTE?'<path class="speaker-wave" d="m16 9 5 6m0-6-5 6"/>':'<path class="speaker-wave" d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>')+'</svg></button>';
 const openCh=((NET.chs||{}).challenges||[]).filter(c=>c.my_best==null).length;
-<<<<<<< HEAD
 const NAV=[['shop','basket','Shop','#ff6f61',['bgc','mrg']],['qs','target','Quests','#8a4fd6',[]],['home',CH[sel].i,'Home','#ff9f1c',['ev','md','guide','routes']],['lg','trophy','League','#e8a021',[]],['fr','people','Friends','#3567d8',['cd']]];
 $('nav').innerHTML=NAV.map(n=>{const bd=n[0]=='qs'?qClaimable()+seasonClaimable():n[0]=='fr'?openCh:0,on=tab==n[0]||n[4].includes(tab);return '<button class="'+(n[0]=='home'?'play':'')+(on?' on':'')+'" style="--tc:'+n[3]+'" data-a="tab:'+n[0]+'"'+(on?' aria-current="page"':'')+'><i><b class="orb" data-k="'+n[1]+'"></b>'+(bd>0?'<b class="bdg">'+bd+'</b>':'')+'</i><span>'+n[2]+'</span></button>'}).join('');
 const el=$('pg');if(tab=='home')el.innerHTML=home();else if(tab=='routes')el.innerHTML=routesPage();else if(tab=='shop')el.innerHTML=shopPage();else if(tab=='md')el.innerHTML=modes();else if(tab=='qs')el.innerHTML=quests();else if(tab=='ev')el.innerHTML=eventPage();else if(tab=='bgc')el.innerHTML=bgCreator();else if(tab=='mrg')el.innerHTML=mergerPage();else if(tab=='guide')el.innerHTML=guidePage(!guideSeen());else if(tab=='me')mePage();else if(tab=='lg')leaguePage();else if(tab=='cd')challengePage();else socialPage()}
@@ -146,14 +139,6 @@ $('ov').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled
 if(a=='tab'){if(v=='guide')guideView='start';tab=v;menu()}else if(a=='guideview'){guideView=v;menu()}else if(a=='play')start();
 else if(a=='delhi')start('delhi');
 else if(a=='route')start('route:'+v);
-=======
-const NAV=[['shop','basket','Shop','#ff6f61',['bgc','mrg']],['qs','target','Quests','#8a4fd6',[]],['home',CH[sel].i,'Home','#ff9f1c',['ev','md','guide']],['lg','trophy','League','#e8a021',[]],['fr','people','Friends','#3567d8',['cd']]];
-$('nav').innerHTML=NAV.map(n=>{const bd=n[0]=='qs'?qClaimable()+seasonClaimable():n[0]=='fr'?openCh:0,on=tab==n[0]||n[4].includes(tab);return '<button class="'+(n[0]=='home'?'play':'')+(on?' on':'')+'" style="--tc:'+n[3]+'" data-a="tab:'+n[0]+'"'+(on?' aria-current="page"':'')+'><i><b class="orb" data-k="'+n[1]+'"></b>'+(bd>0?'<b class="bdg">'+bd+'</b>':'')+'</i><span>'+n[2]+'</span></button>'}).join('');
-const el=$('pg');if(tab=='home')el.innerHTML=home();else if(tab=='shop')el.innerHTML=shopPage();else if(tab=='md')el.innerHTML=modes();else if(tab=='qs')el.innerHTML=quests();else if(tab=='ev')el.innerHTML=eventPage();else if(tab=='bgc')el.innerHTML=bgCreator();else if(tab=='mrg')el.innerHTML=mergerPage();else if(tab=='guide')el.innerHTML=guidePage(!guideSeen());else if(tab=='me')mePage();else if(tab=='lg')leaguePage();else if(tab=='cd')challengePage();else socialPage()}
-const saved=()=>{try{sv()}catch(e){}};
-$('ov').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const i0=b.dataset.a.indexOf(':'),a=i0<0?b.dataset.a:b.dataset.a.slice(0,i0),v=i0<0?undefined:b.dataset.a.slice(i0+1);
-if(a=='tab'){if(v=='guide')guideView='start';tab=v;menu()}else if(a=='guideview'){guideView=v;menu()}else if(a=='play')start();
->>>>>>> b7d4189097bffb47ee3da33a3e5707bb46e13d53
 else if(a=='shv'){shopView=v;menu()}
 else if(a=='mus'){MUTE=!MUTE;if(MG)MG.gain.value=MUTE?0:.7;menu()}
 else if(a=='mode'){mo[v]^=1;menu()}
@@ -181,8 +166,4 @@ else if(a=='secrettap'){const now=performance.now();secretTaps=secretTaps.filter
 else if(a=='spin'){if(spinLeft()>0)return;const g=[10,15,20,30,50,100][Math.random()*6|0];gc+=g;try{localStorage.setItem('b3sp',Date.now())}catch(e){}saved();msg('+'+g+' GC!');menu()}
 else await socialAct(a,v)};
 function vada(){if(document.querySelectorAll('.vt').length>22)return;const d=document.createElement('div');d.className='vt';d.textContent='Vada!';d.style.left=Math.random()*80+'vw';d.style.top=Math.random()*82+'vh';d.style.fontSize=(18+Math.random()*34)+'px';d.style.rotate=(Math.random()*40-20)+'deg';document.body.appendChild(d);setTimeout(()=>d.remove(),1100);beep(600+Math.random()*300,.05,'triangle',.02)}
-<<<<<<< HEAD
 function initRows(){if(DELHI){rows.forEach((r,i)=>{r.pilotDistance=80+i*PILOT_SP;r.prev=(dist-r.pilotDistance+dg)/D;gen(r,false);r.items.forEach(it=>it.m.position.x=it.x)});return}rows.forEach(r=>{r.g.children[0].visible=true;r.prev=nrm(r.a-phi);gen(r,Math.abs(r.prev)<.7)})}initRows();
-=======
-function initRows(){rows.forEach(r=>{r.prev=nrm(r.a-phi);gen(r,Math.abs(r.prev)<.7)})}initRows();
->>>>>>> b7d4189097bffb47ee3da33a3e5707bb46e13d53
