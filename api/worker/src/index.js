@@ -1,3 +1,4 @@
+import { nameBlocked } from './names.js';
 /**
  * Bondam Run - account API (Cloudflare Worker + D1).
  *
@@ -175,6 +176,7 @@ const clientIp = (request) => request.headers.get('CF-Connecting-IP') || 'unknow
 async function register(request, env) {
   const body = await readJson(request);
   const { username, pw } = credentials(body);
+  if (nameBlocked(username)) throw new HttpError(400, 'name_not_allowed');
 
   const hit = await throttleHit(env, `reg:${clientIp(request)}`, LIMITS.register);
   if (hit.n > LIMITS.register.max) {

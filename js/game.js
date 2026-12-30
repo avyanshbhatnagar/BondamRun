@@ -228,11 +228,11 @@ gc+=coins+reward;sv();
 if(won){
 const message=isDelhi?'🏁 Near Red Fort — route complete':'🏁 '+esc(pilotRoute.data.title)+' — finish tape crossed';
 const action=isDelhi?'<button class="mini" id="pilotFlagBtn">🇮🇳 Raise the Flag</button><span id="pilotCelebrate" aria-live="polite"></span><small>Route ends near Red Fort, not at an entrance. Delhi pilot runs do not affect league, daily, challenge, quest or season records.</small>':'<small>Route runs do not affect league, daily, challenge, quest or season records.</small>';
-finCard(message,[[pilotMeters(pilotRoute.data.distance)+' m','Finite route'],['+'+(coins+reward)+' GC',reward?'Coins + first finish':'Coins earned'],[fmt(gc)+' GC','Total']],action);
+finCard(message,[[pilotMeters(pilotRoute.data.distance)+' m','Finite route'],['+'+(coins+reward)+' coins',reward?'Coins + first finish':'Coins earned'],[fmt(gc)+' coins','Total']],action);
 if(isDelhi)$('pilotFlagBtn').onclick=()=>{delhiFlag.group.visible=true;delhiFlag.since=gclk;$('pilotFlagBtn').disabled=true;$('pilotCelebrate').textContent='🇮🇳 Flag Raised!';collectFx('coin')}
 else collectFx('coin')
 }
-else finCard('The Dosa caught you!',[[fmt(delhiRun.distance)+' m','Distance'],['+'+coins+' GC','Coins earned'],[fmt(gc)+' GC','Total']],'<small>No league or quest progress was recorded. Retry starts at the route beginning.</small>');
+else finCard('The Dosa caught you!',[[fmt(delhiRun.distance)+' m','Distance'],['+'+coins+' coins','Coins earned'],[fmt(gc)+' coins','Total']],'<small>No league or quest progress was recorded. Retry starts at the route beginning.</small>');
 setTimeout(()=>{document.body.classList.add('pilot-ended');$('go').style.display='flex'},won?500:1900)
 }
 function buildGhosts(){const g=[],me=acct&&acct.user&&acct.user.username;
@@ -242,9 +242,9 @@ else if(runEv=='daily'){const B=NET.lb_daily;if(B){B.rows.forEach(r=>{if(r.usern
 else if(runEv!='chase'){if(best>0)g.push({n:'Your best',d:best});((NET.friends||{}).friends||[]).forEach(f=>{if(f.best)g.push({n:f.username,d:f.best})})}
 GH=g.sort((a,b)=>a.d-b.d);GHi=0}
 function start(ev){if(st=='intro')return;if(st=='menu'&&!guideSeen()){guideEv=typeof ev=='string'?ev:undefined;tab='guide';$('ov').style.display='flex';menu();return}introEv=typeof ev=='string'?ev:undefined;try{actx()}catch(e){}
-st='intro';introT=0;introStart=performance.now();try{KI.setChar(CH[sel].i,CH[sel].i+(sel==mergedIdx?mgKeyStr():''))}catch(e){}KI.reset();document.body.classList.add('intro');$('ov').style.display=$('go').style.display='none';$('say').style.display='none';$('cap').style.opacity=0}
-function drawIntro(A){KI.update(introT,A);R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.render(KI.sc,KI.cam);
-const c=$('cap'),tx=introT<.4?'':(introT<2.5?'A quiet meal for our Bonda...':(introT<INTRO_T?'...but the Dosa has found him.':''));if(c.textContent!==tx)c.textContent=tx;c.style.opacity=tx?1:0}
+beginRun(introEv);if(st!='run')return;st='intro';introT=0;introStart=performance.now();document.body.classList.add('intro')}
+let introT=0,introStart=0,introEv;const INTRO_T=3;
+function endIntro(){st='run';document.body.classList.remove('intro');$('cap').style.opacity=0}
 const BLOBF=['','hue-rotate(10deg) saturate(1.6) brightness(1.25)','hue-rotate(85deg) saturate(1.2) brightness(.9)','hue-rotate(8deg) saturate(1.25) brightness(1.2)','grayscale(.85) brightness(1.2)','brightness(.55) sepia(.4)','','hue-rotate(250deg) saturate(1.6) brightness(.85)',''],BODYC={bonda:'#c98a30',zap:'#ffcf3f',turtle:'#3f9a3a',chilli:'#d9a238',kaapi:'#c4c8ce',grill:'#7a3b1f',party:'#c98a30',mystery:'#6a3fb0',merge:'#6a3fb0',trail:'#d9a04b',sunset:'#e48b52'};
 function pauseRun(){if(st!='run')return;if(DELHI)delhiRun.pause();st='pause';try{AC&&AC.suspend()}catch(e){}$('pz').style.display='flex'}
 function resumeRun(){if(st!='pause')return;if(DELHI)delhiRun.resume();st='run';try{AC&&AC.resume()}catch(e){}$('pz').style.display='none'}
@@ -275,12 +275,12 @@ function chaseEnd(won){if(st=='over')return;endChase=true;CHASE=0;st='over';chEn
 const qm=recordRun();
 gc+=coins+(won?45:12);sv();
 sayLine=won?'Gotcha!':'';
-finCard(won?'🏆 Caught the Bonda!':'😮‍💨 The Bonda got away.',[[fmt(dist)+' m','Distance'],['+'+(coins+(won?45:12)),'GC Earned'],[fmt(gc),'GC Total']],qm);
+finCard(won?'🏆 Caught the Bonda!':'😮‍💨 The Bonda got away.',[[fmt(dist)+' m','Distance'],['+'+(coins+(won?45:12)),'coins Earned'],[fmt(gc),'coins Total']],qm);
 fin2();setTimeout(()=>$('go').style.display='flex',won?2800:700)}
 function gotSauce(kd){buzz(15);if(kd=='chutney'){bCh=7;beep(800,.15,'triangle',.07);msg('🟢 Green Chutney! Speed boost')}else if(kd=='sambhar'){bSb=15;sbShield=true;beep(300,.2,'triangle',.07);msg('🍲 Sambhar! One-hit shield, but oil and hits hurt more')}else{bTm=6;beep(1100,.15,'triangle',.07);msg('🍅 Tomato chutney! Fast, but it burns')}}
 function gotPower(k){fo=0;buzz(20);if(k=='jalebi'){bJl=8;beep(1000,.18,'triangle',.07);msg('🌀 Jalebi Magnet! Coins fly to you')}else if(k=='lassi'){gap=Math.min(GM,gap+6);beep(520,.25,'sine',.08);msg('🥭 Mango Lassi! The Dosa falls back')}else{bJm=10;beep(1300,.18,'triangle',.07);msg('🟤 Gulab Jamun! Double coins')}}
 function hit(ty){if(!CHASE&&ty=='low'&&hasImm(CH[sel],'low')){beep(500,.06,'sine');return}if(!CHASE&&sbShield){sbShield=false;beep(400,.12,'triangle',.07);buzz([18,30,18]);msg('🍲 Sambhar shield absorbed the hit!');stun=.3;return}stun=.6;shake=.6;nmc=0;if(CHASE){beep(200,.15,'square',.05);gap=Math.min(14,gap+4);if(gap>=14)chaseEnd(false)}else{lastCause=ty;yelp(ty);buzz(40);gap-=(bSb>0?10:5);fo=.7;beep(120,.25,'sawtooth',.08);if(gap<3||OL){if(lifeSavers>0){lifeSavers--;sv();gap=8;fo=0;buzz([30,40,30]);msg('🛟 Life Saver used!')}else gameOver()}}}
-function recordRun(){const bef=QST.map(q=>q.v()>=q.t);totCr+=cr;maxCoins=Math.max(maxCoins,coins);if(FZ)frenzyBest=Math.max(frenzyBest,Math.floor(dist));if(BBQ)bbqBest=Math.max(bbqBest,Math.floor(dist));best=Math.max(best,Math.floor(dist));seasonNow().xp+=Math.floor(dist/10);try{localStorage.setItem('b3',best)}catch(e){}
+function recordRun(){const bef=QST.map(q=>q.v()>=q.t);totCr+=cr;maxCoins=Math.max(maxCoins,coins);if(FZ)frenzyBest=Math.max(frenzyBest,Math.floor(dist));if(BBQ)bbqBest=Math.max(bbqBest,Math.floor(dist));best=Math.max(best,Math.floor(dist));seasonNow().xp+=Math.floor(dist/10);questAdd([Math.floor(dist),coins,nmRun]);chM+=Math.floor(dist);while(chM>=CHEST_M){chM-=CHEST_M;chests++;msg('🎁 Reward chest earned!')}try{localStorage.setItem('b3',best)}catch(e){}
 let qm='';QST.forEach((q,i)=>{if(!TQ.includes(q.id)&&q.v()>=q.t&&!bef[i])qm+=ln('🎯 '+q.n+' is ready to claim!')});{let g2='';[500,1500,4000,9000,20000].forEach((x,i)=>{const n=Math.floor(dist/x);if(n>0){souv[i]+=n;g2+=(g2?', ':'')+'+'+n+' '+SV[i].n}});if(g2)qm+=ln('🎁 '+g2)}return qm}
 const DEATH={nut:['Bowled over by a rolling coconut!','Coconut 1, Bonda 0.','That coconut had places to be.'],sauce:['Burned by tomato chutney: too fast, too hot!','Chutney gone wrong: the spice beat the speed.','Too much sauce, not enough Bonda!'],ghee:['SPLAT! Bonda oil meets Dosa steel!','Slipped on oil, landed in the pan. Classic.','Too slippery to survive the Dosa!','Oil spill, bad skill!'],idli:['Bonked by a rogue idli — soft, steamed, deadly!','Idli ambush! A fluffy end for a crispy Bonda.','Flattened by a flying idli!'],low:['Too hot to handle — chilli-roasted Bonda!','That chilli had a PhD in heat.','Spicy surprise! The Bonda burned out.'],any:['Ripped apart and dipped in boiling sambar!','Crushed under the frying pan of destiny!','Bonda today, chutney tomorrow!','Folded, flipped, and fried!','The Dosa served you with extra ghee!']};
 const TAUNTS=['Not so crispy now, huh?','Fresh off the tawa, golden till the end!','Hot, round... and mine!','Nobody out-runs the Dosa!'];
@@ -288,7 +288,7 @@ function deathMsg(){const c=DEATH[lastCause]||[],pool=(c.length&&Math.random()<.
 function ensureAv(){const k=CH[sel].i+(sel==mergedIdx?mgKeyStr():'');if(selAv&&selAvKind===k)return;if(selAv)S.remove(selAv);selAv=mkOrb(CH[sel].i);selAv.rotation.set(0,Math.PI,0);selAv.scale.multiplyScalar(1.3);selAv.userData.bs=selAv.scale.x;selAv.visible=false;S.add(selAv);selAvKind=k;selAv.updateMatrixWorld(true);selAvY=-new THREE.Box3().setFromObject(selAv).min.y}
 function gameOver(){if(st=='over')return;if(DELHI)return finishDelhi(false);endChase=false;const qm=recordRun();
 gc+=coins;sv();mstop();st='over';rows.forEach(r=>{if(Math.abs(r.prev*D)<8)r.items.forEach(i=>i.m.visible=false)});gap=1.7;oa=0;cl=0;bon.visible=true;sayLine=dist>15000?'You put up a good fight.':TAUNTS[Math.random()*TAUNTS.length|0];
-finCard(lastDeath=esc(deathMsg()),[[fmt(dist)+' m','Distance'],['+'+fmt(coins),'GC Earned'],[fmt(best)+' m','Best']],qm);fin2();setTimeout(()=>$('go').style.display='flex',2800)}
+finCard(lastDeath=esc(deathMsg()),[[fmt(dist)+' m','Distance'],['+'+fmt(coins),'coins Earned'],[fmt(best)+' m','Best']],qm);fin2();setTimeout(()=>$('go').style.display='flex',2800)}
 function step(dt){t+=dt;speed=DELHI?DelhiPilot.speed(dist,cm,pilotSpeedLimit(dist)):Math.min((17+t*(FZ?.7:.35))*cm*(FZ?1.35:1),56);stun-=dt;bCh=Math.max(0,bCh-dt);bSb=Math.max(0,bSb-dt);if(bSb<=0)sbShield=false;if(bTm>0){bTm=Math.max(0,bTm-dt);gap-=dt*1.6;if(gap<3&&!CHASE){if(lifeSavers>0){lifeSavers--;sv();gap=8;msg('🛟 Life Saver used!')}else{lastCause='sauce';return gameOver()}}}const sp=speed*(stun>0?.55:1)*(gh?(bSb>0?.12:.4):1)*(bCh>0?1.3:1)*(bTm>0?1.45:1);if(gh){gap+=dt*(CHASE?1.2:(bSb>0?-2.4:-1.2));if(CHASE?gap>=14:gap<3){if(!CHASE&&lifeSavers>0){lifeSavers--;sv();gap=8;msg('🛟 Life Saver used!')}else{lastCause='ghee';return CHASE?chaseEnd(false):gameOver()}}}if(gh)slipT=Math.max(slipT,.35);else slipT=Math.max(0,slipT-dt);mGhee.opacity=.5+.12*Math.sin(t*5);ghPrev=gh;gh=false;vs=false;
 if(DELHI){if(delhiRun.advance(sp*dt)){dist=delhiRun.distance;phi=-dist/D;pilotHUD();finishDelhi(true);return}dist=delhiRun.distance;phi=-dist/D}else{phi-=sp*dt/D;dist=-phi*D}
 gap=Math.min(CHASE?14:GM,gap+dt*(CHASE?.4:.5));bJl=Math.max(0,bJl-dt);bJm=Math.max(0,bJm-dt);
@@ -306,7 +306,7 @@ if(it.type=='sauce'){if(it.done)continue;if(it.t0===undefined&&arc>-70)it.t0=t;c
 if(it.type=='souv'&&!it.done)it.m.rotation.y+=dt*2.5;
 const pick=it.type=='coin'||it.type=='knife'||it.type=='panipuri'||it.type=='souv'||POWER.includes(it.type);if(it.done||Math.abs(arc)>(pick?(bJl>0?6:3.2):Math.max(1.1,speed*dt)))continue;
 const dx=Math.abs(px-it.x);
-if(pick){if(dx<(bJl>0?4.6:1.4)){it.done=true;it.m.visible=false;if(it.type=='coin'){coins+=(FZ?6:3)*(bJm>0?2:1);if(FEST)festiveCoins++;gap=CHASE?Math.max(1.2,gap-.5):Math.min(GM,gap+.6);collectFx('coin');beep(900,.07,'sine')}else if(it.type=='knife'){knives++;collectFx('knife');beep(1200,.08,'triangle');pop('+1 🔪 Knife')}else if(it.type=='souv'){souv[it.tr]++;collectFx('souv');beep(900+it.tr*180,.14,'triangle',.07);msg('🎁 '+SV[it.tr].e+' '+SV[it.tr].n)}else if(POWER.includes(it.type)){collectFx(it.type);gotPower(it.type)}else{panipuris++;collectFx('panipuri');beep(700,.1,'sine');pop('+1 🥙 Panipuri')}}}
+if(pick){if(dx<(bJl>0?4.6:1.4)){it.done=true;it.m.visible=false;if(it.type=='coin'){coins+=(FZ?6:3)*(bJm>0?2:1);if(FEST)festiveCoins++;gap=CHASE?Math.max(1.2,gap-.5):Math.min(GM,gap+.6);collectFx('coin');beep(900,.07,'sine')}else if(it.type=='knife'){coins+=25;collectFx('knife');beep(1200,.08,'triangle');pop('+25 🟡')}else if(it.type=='souv'){souv[it.tr]++;collectFx('souv');beep(900+it.tr*180,.14,'triangle',.07);msg('🎁 '+SV[it.tr].e+' '+SV[it.tr].n)}else if(POWER.includes(it.type)){collectFx(it.type);gotPower(it.type)}else{coins+=15;collectFx('panipuri');beep(700,.1,'sine');pop('+15 🟡')}}}
 else if(dx<1.25&&py<(it.type=='idli'?1:.8)){it.done=true;hit(it.type)}
 else if(!it.nm&&!CHASE&&!DELHI&&dx<2.6){it.nm=1;nearMiss()}}}vt-=dt;if(vs&&vt<=0){vt=.09;vada()}if(AM)aloo(dt)
 if(!DELHI&&GHi<GH.length&&dist>=GH[GHi].d){pop('👻 Passed '+GH[GHi].n+'!');beep(1000,.12,'triangle',.06);GHi++;while(GHi<GH.length&&dist>=GH[GHi].d)GHi++}
@@ -314,7 +314,7 @@ if(TUT&&t>10){TUT=false;try{localStorage.setItem('b3tut','1')}catch(e){}}
 if(!CHASE){if(gap>=GM-.5&&!leadOn){leadOn=1;pop('💨 Big Lead! The Dosa is far behind')}else if(gap<12)leadOn=0}
 if(!DELHI&&!CHASE&&Math.floor(dist/500)>msHit){msHit=Math.floor(dist/500);pop('🎉 '+fmt(msHit*500)+' m!');beep(1250,.14,'triangle',.07);buzz(25)}
 if(CHASE){bmisT-=dt;if(bmisT<=0){bmisT=2.5+Math.random()*3;if(Math.random()<.6){gap=Math.max(1,gap-(2+Math.random()*3));msg('The Bonda stumbled!')}}if(gap<=1.5)return chaseEnd(true);if(dist>2500)return chaseEnd(false)}}
-function draw(A){if(st=='intro'){drawIntro(A);return}const w=innerWidth,h=innerHeight,run=st=='run'||st=='pause';
+function draw(A){const w=innerWidth,h=innerHeight,run=st=='run'||st=='pause';
 if(DELHI&&delhiFlag&&delhiFlag.group.visible){delhiFlag.cloth.position.y=8.9+3*Math.min(1,Math.max(0,(gclk-delhiFlag.since)/1.5));delhiFlag.cloth.rotation.y=Math.sin(A*5)*.12}
 if(DELHI&&pilotTape){const n=Math.min(1,Math.max(0,(dist-delhiRun.length+10)/10));pilotTape.left.position.x=-2.6-3*n;pilotTape.right.position.x=2.6+3*n;pilotTape.left.rotation.z=n*.8;pilotTape.right.rotation.z=-n*.8}
 T.rotation.y=phi;gt.offset.y=-phi*D/40;for(const l of AL){const q=nrm(l.a-phi);l.m.position.set(strt?l.x:-D+(D+l.x)*Math.cos(q),.4,strt?q*D:(D+l.x)*Math.sin(q))}
@@ -340,6 +340,7 @@ cam.fov=70+(run?speed*.4+((bCh>0||bTm>0)?6:0):0);cam.updateProjectionMatrix();
 if(ov&&!chEnded&&!DELHI){const e0=Math.min(1,oa),e=e0*e0*(3-2*e0);cam.position.set(px+2.6*e+(Math.random()-.5)*shake*.4,1.7+.6*e,-4.2*e);cam.lookAt(px-(strt?0:3.3)*(1-e),1.2+.2*e,-25+26.2*e)}
 else if(DELHI){const p=pilotPoint(dist),b=p.b*Math.PI/180;cam.position.set(p.x+Math.cos(b)*px+(Math.random()-.5)*shake*.4,p.y+1.7+py+(run?Math.sin(A*14*cm)*.06:0),p.z+Math.sin(b)*px);cam.rotation.set(p.pitch-.05+vy*.004,-b,(px-tx)*.03+Math.sin(A*22)*slipT*.45);pl.position.set(cam.position.x,p.y+4,cam.position.z-4);if(pilotGround){pilotGround.position.x=p.x;pilotGround.position.z=p.z}}
 else{cam.position.set(px+(Math.random()-.5)*shake*.4,1.7+py+(run?Math.sin(A*14*cm)*.06:0),0);cam.rotation.set(-.05+vy*.004+slipT*.12*Math.sin(A*17),strt?0:.13,(px-tx)*.03+Math.sin(A*22)*slipT*.45);pl.position.set(px,4,-4)}
+if(st=='intro'){const k=Math.min(1,Math.max(0,(introT-1)/1.2));cam.rotation.y+=Math.PI*(1-k*k*(3-2*k));const c=$('cap'),tx=introT<1?'The Dosa is right behind you!':introT<2.3?'Get ready…':'RUN!';if(c.textContent!==tx)c.textContent=tx;c.style.opacity=1}
 R.setScissorTest(false);R.setViewport(0,0,w,h);R.render(S,cam);
 $('mid').style.visibility=ov?'hidden':'visible';if(!ov){const b=$('mir').getBoundingClientRect();rc.aspect=b.width/b.height;rc.updateProjectionMatrix();
 if(DELHI){rc.position.set(cam.position.x,cam.position.y+.3,cam.position.z);rc.lookAt(dosa.position.x,dosa.position.y+2.3,dosa.position.z)}else{rc.position.set(px,2,0);rc.lookAt(dosa.position.x,2.3,dosa.position.z)}
@@ -351,13 +352,13 @@ $('sc').textContent=DELHI?pilotMeters(dist)+' / '+pilotMeters(pilotRoute.data.di
 const gf=$('gf');if(CHASE){gf.style.width=Math.max(0,Math.min(100,(14-gap)/12.5*100))+'%';gf.style.background=gap<4?'#5fbf4e':gap<8?'#ffb02e':'#e63a1e'}else{gf.style.width=Math.max(0,Math.min(100,(gap-3)/(GM-3)*100))+'%';gf.style.background=gap<7?'#e63a1e':gap<12?'#ffb02e':'#4fc06a'}$('gb').classList.toggle('urgent',st=='run'&&!CHASE&&gap<7);
 $('fl').style.opacity=fo;$('bonda').style.display=ov&&!DELHI?'none':'block';$('bonda').style.transform='translate('+(px-tx)*-10+'px,'+(run?Math.sin(A*14*cm)*5:0)+'px)'}
 function loop(now){requestAnimationFrame(loop);if(runEv=='delhi')lastFinish=null;const dt=Math.min((now-last)/1000,.05);last=now;
-if(st=='run')step(dt);else if(st=='menu')phi-=dt*12/D;else if(st=='intro'){introT=(performance.now()-introStart)/1000;if(introT>=INTRO_T)beginRun(introEv)}else oa+=dt;
+if(st=='run')step(dt);else if(st=='menu')phi-=dt*12/D;else if(st=='intro'){introT=(performance.now()-introStart)/1000;if(introT>=INTRO_T)endIntro()}else oa+=dt;
 dg+=(gap-dg)*Math.min(1,dt*6);shake=Math.max(0,shake-dt*1.5);fo=Math.max(0,fo-dt*2);if(st!='pause')gclk+=dt;document.body.classList.toggle('playing',st=='run'||st=='pause');if(st!='menu')draw(gclk);drawOrbs(dt)}
 requestAnimationFrame(loop);
 function rs(){fitBgTex();R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();IR.setSize(innerWidth,innerHeight)}addEventListener('resize',rs);rs();
 function mv(d){if(st=='run'){lane=Math.max(-1,Math.min(1,lane+d));tx=lane*LW;beep(300,.05)}}
 function jump(){if(st=='run'&&py<.05){vy=10;beep(500,.08)}}
-addEventListener('keydown',e=>{const k=e.key;if(st=='intro'){if(introT>.3)beginRun(introEv);return}
+addEventListener('keydown',e=>{const k=e.key;if(st=='intro'){if(introT>.3)endIntro();return}
 if((k=='Escape'||k=='p'||k=='P')&&(st=='run'||st=='pause')){st=='run'?pauseRun():resumeRun();return}
 if(k=='ArrowLeft'||k=='a'||k=='A')mv(-1);else if(k=='ArrowRight'||k=='d'||k=='D')mv(1);
 else if(k=='ArrowUp'||k=='w'||k=='W'||k==' ')jump();
@@ -373,8 +374,8 @@ else if(g=='share'){const s=prof&&prof.streak?' 🔥'+prof.streak:'';share(runEv
 else if(g=='chal'){const r=lastFinish;if(!r||!r.result)return;b.disabled=true;try{const c=await api('/api/challenges',{method:'POST',body:{result:r.result}});r.result=null;goButtons();netDrop('chs');share('🍳 I ran '+fmt(d)+' m on this Bondam Run layout. Beat me! Code '+c.code,gameUrl()+'?c='+c.code)}catch(x){b.disabled=false;msg(acctWhy(x))}}};
 $('pg').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target&&/^acP?2?$|^acU$/.test(e.target.id||''))acctGo()});
 $('pbtn').onclick=e=>{e.stopPropagation();pauseRun()};$('pzr').onclick=resumeRun;$('pzq').onclick=restartRun;$('pzm').onclick=quitRun;
-setTimeout(()=>{try{R.compile(KI.sc,KI.cam)}catch(e){}},2500);
-addEventListener('pointerup',()=>{if(st=='intro'&&introT>.5)beginRun(introEv)});
+
+addEventListener('pointerup',()=>{if(st=='intro'&&introT>.5)endIntro()});
 $('mn').onclick=()=>{$('go').style.display='none';$('ov').style.display='flex';st='menu';DELHI=false;document.body.classList.remove('delhi-pilot','pilot-ended');$('pilotHud').textContent='';if(delhiWorld)delhiWorld.visible=false;$('go').querySelector('h1').textContent='Clang! 🍳';gap=dg=14;bon.visible=false;$('say').style.display='none';strt=0;T.visible=true;GP.visible=false;$('bonda').style.filter='';$('bonda').className='';$('bhorn').style.display='none';tab=runEv=='chal'&&chal?'cd':'home';if(tab=='cd')chView=chal.code;chal=null;RM={};mus('menu');menu()};
 applyMg();if(pendingCode){if(online()){tab='cd';chView=pendingCode}else{tab='me';acctMode='up'}}menu();setTimeout(goOnline,300);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}document.addEventListener('visibilitychange',()=>{if(document.hidden){if(st=='run')pauseRun()}else if(online()&&st=='menu')loadProfile().then(()=>{if(st=='menu'&&tab=='home')safeMenu()})});addEventListener('online',()=>{if(online())cloudSync()});setTimeout(()=>{['audio/menu.mp3','audio/run.mp3'].forEach(u=>fetch(u).catch(()=>{}))},400);
 ['pointerup','touchend','click','keydown'].forEach(v=>addEventListener(v,()=>{if(st=='menu'&&!MS&&!musFail)mus('menu')}));

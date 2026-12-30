@@ -1,7 +1,9 @@
 // Online play through the Bondam Run API (Cloudflare Worker): account session, cloud save,
 // run submission and cached social data. Guests never call the network.
 const ACCT_API=String(window.BONDAM_API||'').replace(/\/+$/,''),ACCT_KEY='bondam.session',CLOUD_KEY='b3cloud';
-const ACCT_TXT={username_taken:'That username is already taken.',invalid_username:'Use 3-20 letters, numbers or underscores.',invalid_credentials:'Wrong username or password.',user_not_found:'No player with that name.',cannot_add_self:'That is you!',friend_limit:'Friend list is full (50).',team_name_taken:'That team name is taken.',invalid_team_name:'Team names: 3-20 letters, numbers, spaces, - or _.',team_not_found:'No team with that code.',team_full:'That team is full (20).',challenge_not_found:'No challenge with that code.',challenge_expired:'That challenge has ended.',shield_limit:'You already hold two shields.'};
+const ACCT_TXT={name_not_allowed:'Please pick another name: no personal details, rude words or staff titles.',username_taken:'That username is already taken.',invalid_username:'Use 3-20 letters, numbers or underscores.',invalid_credentials:'Wrong username or password.',user_not_found:'No player with that name.',cannot_add_self:'That is you!',friend_limit:'Friend list is full (50).',team_name_taken:'That team name is taken.',invalid_team_name:'Team names: 3-20 letters, numbers, spaces, - or _.',team_not_found:'No team with that code.',team_full:'That team is full (20).',challenge_not_found:'No challenge with that code.',challenge_expired:'That challenge has ended.',shield_limit:'You already hold two shields.'};
+const HARD=/admin|moderator|official|support|bondamrun|fuck|porn|nigg|cunt|bitch|chutiya|madarch|bh?enchod|gmail|yahoo|hotmail|outlook|instagram|whatsapp|\d{7}/,SOFT=/^(shit|slut|dick|rape|sex|gandu|system)$/;
+function nameBlocked(n){const s=String(n).toLowerCase(),leet=s.replace(/[013457]/g,c=>'oieast'['013457'.indexOf(c)]).replace(/[ _-]/g,'');return HARD.test(leet)||HARD.test(s.replace(/[ _-]/g,''))||s.split(/[ _\-\d]+/).some(w=>SOFT.test(w))}
 let acct=null,acctMode='in',acctBusy=false,acctErr='',acctU='';
 try{acct=JSON.parse(localStorage.getItem(ACCT_KEY)||'null')}catch(e){}
 const online=()=>!!(ACCT_API&&acct&&acct.user);
@@ -16,6 +18,7 @@ async function acctGo(){if(acctBusy)return;const u=(($('acU')||{}).value||'').tr
 const fail=t=>{acctErr=t;menu()};
 if(!(window.crypto&&crypto.subtle))return fail('Accounts need a secure (https) page.');
 if(!/^[A-Za-z0-9_]{3,20}$/.test(u))return fail(ACCT_TXT.invalid_username);
+if(acctMode=='up'&&nameBlocked(u))return fail(ACCT_TXT.name_not_allowed);
 if(p.length<8)return fail('Password must be at least 8 characters.');
 if(acctMode=='up'&&p!==(($('acP2')||{}).value||''))return fail('The two passwords do not match.');
 acctBusy=true;acctErr='';menu();

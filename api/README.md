@@ -66,7 +66,7 @@ node deploy.mjs             # Node 18+; use --dry-run first if you like
 3. **Actions → Deploy API → Run workflow.** The log ends with the API base URL. Later pushes that touch `worker/`
    redeploy automatically.
 
-The Cloudflare token lives only in GitHub's encrypted secrets – nobody else (including Claude) ever needs to see it.
+The Cloudflare token lives only in GitHub's encrypted secrets – nobody else ever needs to see it.
 The workflow already runs inside `api/`. GitHub Pages publishes the whole repo, so `api/` will be visible on the web; it contains no secrets (those live in GitHub/Cloudflare), but keep it that way.
 
 ## 3. Use it from the game

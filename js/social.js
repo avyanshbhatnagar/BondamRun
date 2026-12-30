@@ -39,7 +39,7 @@ const S={ch:sec('swords','Challenges',C.challenges.length?C.challenges.length+' 
 $('pg').innerHTML=segBar(frView,[['ch','Challenges'+(open?' · '+open:'')],['fr','Friends'],['team','Team']],'frv')+S[frView]}catch(e){renderInto('fr',failHtml(e))}}
 function teamHtml(t){if(!t)return sec('🍳','Team')+'<p class="sm">Run together: every member\'s distance fills a weekly team chest.</p><div class="rw2"><input id="tmn" class="in" maxlength="20" placeholder="New team name" aria-label="New team name">'+btn('tmnew','Create')+'</div><div class="rw2"><input id="tmc" class="in code" maxlength="6" placeholder="Invite code" aria-label="Team invite code">'+btn('tmjoin','Join','alt')+'</div>';
 if(tchest.w!==t.week)tchest={w:t.week,cl:[]};
-const chest=TEAM_CHEST.map((c,i)=>{const got=tchest.cl.includes(i),ok=t.week_dist>=c.d;return '<div class="rw2 col"><div class="row"><b>'+(got?'✓':'🎁')+' Chest '+(i+1)+' · '+fmt(c.d)+' m</b>'+(got?chip('Claimed','ok'):ok?btn('tmclaim:'+i,'Claim +'+c.gc+' GC','ok'):chip('+'+c.gc+' GC'))+'</div>'+bar(t.week_dist/c.d,got?'done':ok?'ready':'')+'</div>'}).join('');
+const chest=TEAM_CHEST.map((c,i)=>{const got=tchest.cl.includes(i),ok=t.week_dist>=c.d;return '<div class="rw2 col"><div class="row"><b>'+(got?'✓':'🎁')+' Chest '+(i+1)+' · '+fmt(c.d)+' m</b>'+(got?chip('Claimed','ok'):ok?btn('tmclaim:'+i,'Claim +'+c.gc+' coins','ok'):chip('+'+c.gc+' coins'))+'</div>'+bar(t.week_dist/c.d,got?'done':ok?'ready':'')+'</div>'}).join('');
 return sec('🍳',esc(t.name),t.rank?'#'+t.rank+' of all teams':'')+'<div class="rw2"><span class="grow"><b>'+fmt(t.week_dist)+' m</b> this week<span class="sub">Invite code <b>'+esc(t.code)+'</b></span></span>'+btn('tmshare:'+esc(t.code),'Invite')+'</div>'+chest
 +t.members.map((m,i)=>rankRow(i,esc(m.username)+(m.username==t.owner?' 👑':''),fmt(m.week_dist)+' m',acct&&m.username==acct.user.username?'me':'')).join('')
 +'<div class="rw2"><span class="sub grow">Distance counts for the team you are in when you finish a run.</span>'+btn('tmleave','Leave','danger')+'</div>'}
@@ -65,11 +65,11 @@ return '<div class="rw2 col"><span class="sub">'+(pendingCode?'Sign in to play t
 +(up?'<input id="acP2" class="in" type="password" autocomplete="new-password" placeholder="Repeat password" aria-label="Repeat password"><span class="sub">There is no password reset yet, so pick one you will remember.</span>':'')+'</div>'
 +(acctErr?'<span class="err" role="alert">'+esc(acctErr)+'</span>':'')
 +'<button class="pb wide" data-a="acctgo"'+(acctBusy?' disabled':'')+'>'+(acctBusy?'Please Wait…':up?'Create Account':'Sign In')+'</button></div>'}
-function streakHtml(){if(!online()||!prof)return '';return sec('🔥','Streak')+'<div class="rw2 wrap"><span class="grow"><b>'+prof.streak+' day'+(prof.streak==1?'':'s')+'</b> '+(prof.played_today?chip('Done Today ✓','ok'):chip('Run Today to Keep It','gold'))+'<span class="sub">🛡️ Shields: '+prof.shields+' of 2. A shield saves your streak if you miss one day.</span></span>'+(prof.shields<2?btn('shield','Buy Shield · 300 GC'):'')+'</div>'}
+function streakHtml(){if(!online()||!prof)return '';return sec('🔥','Streak')+'<div class="rw2 wrap"><span class="grow"><b>'+prof.streak+' day'+(prof.streak==1?'':'s')+'</b> '+(prof.played_today?chip('Done Today ✓','ok'):chip('Run Today to Keep It','gold'))+'<span class="sub">🛡️ Shields: '+prof.shields+' of 2. A shield saves your streak if you miss one day.</span></span>'+(prof.shields<2?btn('shield','Buy Shield · 300 coins'):'')+'</div>'}
 function mePage(){let th='auto';try{th=localStorage.getItem('b3theme')||'auto'}catch(e){}
 $('pg').innerHTML=sec('id','Account')+acctUI()+streakHtml()
 +sec('🎨','Appearance')+segBar(th,[['auto','Match Device'],['light','Light'],['dark','Dark']],'theme')
-+sec('💾','Backup')+'<p class="sm">A save code lets you recover your progress or move it to another device. Restoring only adds to what you have; it never lowers anything.</p><div class="rw2 col"><textarea id="bkta" class="in" rows="3" placeholder="Paste a save code here to restore" aria-label="Save code"></textarea><span class="acts">'+btn('bkshow','Copy My Code')+btn('bkrestore','Restore','alt')+'</span></div>'
++sec('🔤','Font')+segBar(fontSel,FONTS,'font')
 +sec('❓','Help')+'<div class="rw2"><span class="grow">How to Play<span class="sub">Controls, the Dosa Gap, and which foods to grab or dodge.</span></span>'+btn('tab:guide','Open Guide')+'</div>'
 +sec('📲','App')+'<div class="rw2"><span class="grow">Install on your phone<span class="sub">Adds Bondam Run to your home screen. On iPhone, use Share → Add to Home Screen.</span></span>'+btn('install','Install')+'</div>'}
 
@@ -97,7 +97,7 @@ else if(a=='tmnew'){const n=val('tmn');await act(async()=>{await api('/api/teams
 else if(a=='tmjoin'){const c=val('tmc').toUpperCase();await act(async()=>{await api('/api/teams/join',{method:'POST',body:{code:c}});netDrop('team','teams');loadProfile()},'🍳 Welcome to the team!')}
 else if(a=='tmleave'){if(!confirm('Leave your team?'))return true;await act(async()=>{await api('/api/teams/leave',{method:'POST'});netDrop('team','teams')})}
 else if(a=='tmshare')share('🍳 Join my Bondam Run team! Open the game, go to Friends → Team and enter code '+v,gameUrl());
-else if(a=='tmclaim'){const i=+v,t=NET.team&&NET.team.team,c=TEAM_CHEST[i];if(!t||!c||t.week_dist<c.d||tchest.cl.includes(i))return true;if(tchest.w!==t.week)tchest={w:t.week,cl:[]};tchest.cl.push(i);gc+=c.gc;sv();msg('🎁 +'+c.gc+' GC from the team chest!');menu()}
-else if(a=='shield'){if(gc<300)return msg('Need '+(300-gc)+' more GC'),true;try{const r=await api('/api/streak/shield',{method:'POST'});gc-=300;sv();prof.shields=r.shields;msg('🛡️ Streak shield ready')}catch(e){msg(acctWhy(e))}menu()}
+else if(a=='tmclaim'){const i=+v,t=NET.team&&NET.team.team,c=TEAM_CHEST[i];if(!t||!c||t.week_dist<c.d||tchest.cl.includes(i))return true;if(tchest.w!==t.week)tchest={w:t.week,cl:[]};tchest.cl.push(i);gc+=c.gc;sv();msg('🎁 +'+c.gc+' coins from the team chest!');menu()}
+else if(a=='shield'){if(gc<300)return msg('Need '+(300-gc)+' more coins'),true;try{const r=await api('/api/streak/shield',{method:'POST'});gc-=300;sv();prof.shields=r.shields;msg('🛡️ Streak shield ready')}catch(e){msg(acctWhy(e))}menu()}
 else return false;
 return true}

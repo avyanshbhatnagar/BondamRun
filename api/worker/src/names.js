@@ -1,0 +1,2 @@
+const HARD=/admin|moderator|official|support|bondamrun|fuck|porn|nigg|cunt|bitch|chutiya|madarch|bh?enchod|gmail|yahoo|hotmail|outlook|instagram|whatsapp|\d{7}/,SOFT=/^(shit|slut|dick|rape|sex|gandu|system)$/;
+export function nameBlocked(n){const s=String(n).toLowerCase(),leet=s.replace(/[013457]/g,c=>'oieast'['013457'.indexOf(c)]).replace(/[ _-]/g,'');return HARD.test(leet)||HARD.test(s.replace(/[ _-]/g,''))||s.split(/[ _\-\d]+/).some(w=>SOFT.test(w))}

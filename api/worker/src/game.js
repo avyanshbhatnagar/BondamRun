@@ -1,3 +1,4 @@
+import { nameBlocked } from './names.js';
 /**
  * Bondam Run - game routes: runs, leaderboards, weekly leagues, streaks, cloud save,
  * friends, challenges and teams. Registered by index.js, which passes its helpers in `h`.
@@ -446,6 +447,7 @@ export function gameRoutes(h) {
   async function createTeam(request, env) {
     const { user } = await requireUser(request, env);
     const name = String((await readJson(request)).name || '').trim().replace(/\s+/g, ' ');
+    if (nameBlocked(name)) throw new HttpError(400, 'name_not_allowed');
     if (!TEAM_RE.test(name)) throw new HttpError(400, 'invalid_team_name', { hint: '3-20 letters, numbers, spaces, - or _' });
     const hit = await h.throttleHit(env, `team:${user.id}`, LIMIT_TEAM);
     if (hit.n > LIMIT_TEAM.max) throw new HttpError(429, 'too_many_attempts', { retry_after: hit.win_start + LIMIT_TEAM.window - now() });
