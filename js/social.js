@@ -68,7 +68,7 @@ return '<div class="rw2 col"><span class="sub">'+(pendingCode?'Sign in to play t
 function streakHtml(){if(!online()||!prof)return '';return sec('🔥','Streak')+'<div class="rw2 wrap"><span class="grow"><b>'+prof.streak+' day'+(prof.streak==1?'':'s')+'</b> '+(prof.played_today?chip('Done Today ✓','ok'):chip('Run Today to Keep It','gold'))+'<span class="sub">🛡️ Shields: '+prof.shields+' of 2. A shield saves your streak if you miss one day.</span></span>'+(prof.shields<2?btn('shield','Buy Shield · 300 coins'):'')+'</div>'}
 function mePage(){let th='auto';try{th=localStorage.getItem('b3theme')||'auto'}catch(e){}
 $('pg').innerHTML=sec('id','Account')+acctUI()+streakHtml()
-+sec('🎨','Appearance')+segBar(th,[['auto','Match Device'],['light','Light'],['dark','Dark']],'theme')
++sec('🎨','Appearance')+segBar(th,[['auto','Night'],['light','Light'],['dark','Dark']],'theme')
 +sec('🔤','Font')+segBar(fontSel,FONTS,'font')
 +sec('❓','Help')+'<div class="rw2"><span class="grow">How to Play<span class="sub">Controls, the Dosa Gap, and which foods to grab or dodge.</span></span>'+btn('tab:guide','Open Guide')+'</div>'
 +sec('📲','App')+'<div class="rw2"><span class="grow">Install on your phone<span class="sub">Adds Bondam Run to your home screen. On iPhone, use Share → Add to Home Screen.</span></span>'+btn('install','Install')+'</div>'}

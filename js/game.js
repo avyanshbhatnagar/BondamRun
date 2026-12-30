@@ -18,7 +18,7 @@ if(r.best===r.dist&&r.rank)s+=ln('🌍 All-time rank #'+r.rank);return s}
 function goButtons(){if(DELHI||runEv=='delhi'){$('gox').innerHTML='';return}const r=lastFinish,b=[];
 if(runEv!='chase')b.push('<button class="gob hot" data-g="brag">📸 Brag Card</button>');
 if(!online()&&ACCT_API&&runEv!='chase')b.push('<button class="gob" data-g="signin">🏆 Sign In to Join the League</button>');
-if(r&&r.result)b.push('<button class="gob" data-g="chal">⚔️ Challenge Friends</button>');
+if(r&&r.result)b.push('<button class="gob" data-g="chal">⚔️ Send Dare</button><div id="dfr" class="dfr"></div>');if(r&&r.result)setTimeout(dareChips,0);
 if(runEv!='chase')b.push('<button class="gob" data-g="share">📤 Share</button>');
 $('gox').innerHTML=b.join('')}
 function fin2(){const d=Math.floor(dist);let x='';
@@ -371,7 +371,7 @@ $('gox').onclick=async e=>{if(DELHI||runEv=='delhi')return;const b=e.target.clos
 if(g=='brag')openBrag();
 else if(g=='signin'){$('mn').onclick();tab='me';acctMode='up';menu()}
 else if(g=='share'){const s=prof&&prof.streak?' 🔥'+prof.streak:'';share(runEv=='daily'?'🍳 Bondam Run · Daily Tawa #'+(today()-DAY0+1)+'\n🏃 '+fmt(d)+' m'+s+'\nSame layout for everyone today. Beat me!':'🍳 I ran '+fmt(d)+' m from the Masala Dosa in Bondam Run!'+s,gameUrl())}
-else if(g=='chal'){const r=lastFinish;if(!r||!r.result)return;b.disabled=true;try{const c=await api('/api/challenges',{method:'POST',body:{result:r.result}});r.result=null;goButtons();netDrop('chs');share('🍳 I ran '+fmt(d)+' m on this Bondam Run layout. Beat me! Code '+c.code,gameUrl()+'?c='+c.code)}catch(x){b.disabled=false;msg(acctWhy(x))}}};
+else if(g.startsWith('dp:')){const n=g.slice(3);dares.has(n)?dares.delete(n):dares.add(n);b.classList.toggle('on');b.setAttribute('aria-pressed',dares.has(n))}else if(g=='chal'){const r=lastFinish;if(!r||!r.result)return;b.disabled=true;try{const c=await api('/api/challenges',{method:'POST',body:{result:r.result,invite:[...dares]}});r.result=null;goButtons();netDrop('chs');dares.size?msg('⚔️ Dare sent to '+dares.size+'!'):share('🍳 I ran '+fmt(d)+' m on this Bondam Run layout. Beat me! Code '+c.code,gameUrl()+'?c='+c.code);dares.clear()}catch(x){b.disabled=false;msg(acctWhy(x))}}};
 $('pg').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target&&/^acP?2?$|^acU$/.test(e.target.id||''))acctGo()});
 $('pbtn').onclick=e=>{e.stopPropagation();pauseRun()};$('pzr').onclick=resumeRun;$('pzq').onclick=restartRun;$('pzm').onclick=quitRun;
 
