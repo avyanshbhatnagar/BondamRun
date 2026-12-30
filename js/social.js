@@ -7,12 +7,14 @@ const loading='<div class="empty">Loading…</div>';
 function needAcct(ic,title,why){return sec(ic,title)+'<div class="rw2 col"><span class="sub">'+why+'</span>'+(ACCT_API?'<button class="pb wide" data-a="tab:me">Sign In or Create Account</button><span class="sub">Free and takes 20 seconds. Your progress on this device comes with you.</span>':'<span class="sub">Online play is not switched on in this build.</span>')+'</div>'}
 function renderInto(t,html){if(tab===t&&st=='menu')$('pg').innerHTML=html}
 function failHtml(e){return '<div class="rw2 col"><span class="err">'+esc(acctWhy(e))+'</span><span class="acts">'+btn('retry','Try Again')+'</span></div>'}
-function rowsHtml(rows,val,me){return rows.length?rows.map((r,i)=>rankRow(i,esc(r.username)+(r.me||r.username===me?' (You)':''),val(r),r.me||r.username===me?'me':'')).join(''):'<div class="empty">Nobody yet. Be the first!</div>'}
+const face=n=>'<i class="face" style="--h:'+([...String(n)].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360)+'" aria-hidden="true">'+esc(String(n)[0].toUpperCase())+'</i>';
+function rowsHtml(rows,val,me){if(!rows.length)return '<div class="empty">Nobody yet. Be the first!</div>';const mine=r=>r.me||r.username===me,pod=rows.length>=3;
+return (pod?'<div class="podium">'+[1,0,2].map(i=>{const r=rows[i];return '<div class="p'+(i+1)+'">'+face(r.username)+'<span>'+esc(r.username)+(mine(r)?' (You)':'')+'</span><div><b>'+(i+1)+'</b><span>'+val(r)+'</span></div></div>'}).join('')+'</div>':'')+rows.map((r,i)=>pod&&i<3?'':rankRow(i,esc(r.username)+(mine(r)?' (You)':''),val(r),mine(r)?'me':'')).join('')}
 const segBar=(cur,items,act)=>'<div class="seg" role="tablist">'+items.map(s=>'<button class="'+(cur==s[0]?'on':'')+'" data-a="'+act+':'+s[0]+'" role="tab" aria-selected="'+(cur==s[0])+'">'+s[1]+'</button>').join('')+'</div>';
 
 /* ---------- League tab ---------- */
 async function leaguePage(){if(!online()){$('pg').innerHTML=needAcct('trophy','League','Weekly leagues, all-time and daily leaderboards need an account. Solo play works without one.');return}
-const head=sec('trophy','League')+segBar(lgView,[['week','This Week'],['all','All Time'],['daily','Daily Tawa'],['teams','Teams']],'lgv');
+const head=sec('trophy','League')+tabBubbles(lgView,[['week','Week','trophy','#ffc43a'],['all','All Time','medal','#8b5cff'],['daily','Daily','calendar','#22d3ee'],['teams','Teams','people','#ff4fa3']],'lgv');
 $('pg').innerHTML=head+loading;const me=acct.user.username;
 try{let body='';
 if(lgView=='week'){const L=await netGet('league','/api/league');const n=L.rows.length,mv=L.joined?L.move:0;
@@ -29,14 +31,14 @@ renderInto('lg',head+body)}catch(e){renderInto('lg',head+failHtml(e))}}
 async function socialPage(){if(!online()){$('pg').innerHTML=needAcct('swords','Friends & Challenges','Add friends, send challenge links and join a team with a free account.');return}
 $('pg').innerHTML=loading;
 try{const [C,F,T]=await Promise.all([netGet('chs','/api/challenges'),netGet('friends','/api/friends'),netGet('team','/api/teams/me')]);
-const ch=C.challenges.map(c=>'<div class="rw2 wrap"><span class="grow"><b>'+esc(c.owner)+'\'s Challenge</b><span class="sub">'+esc(modesText(c.mods))+' · '+c.players+' player'+(c.players==1?'':'s')+' · '+(c.top==null?'no runs yet':'top '+fmt(c.top)+' m')+' · ends in '+left(c.expires_at)+'</span><span class="sub">You: '+(c.my_best==null?'<b>not played yet</b>':fmt(c.my_best)+' m')+'</span></span><span class="acts">'+btn('chview:'+c.code,'View','alt')+btn('chplay:'+c.code,'Play','ok')+'</span></div>').join('');
-const fr=F.friends.map(f=>'<div class="rw2"><span class="grow"><b>'+esc(f.username)+'</b><span class="sub">Best '+fmt(f.best)+' m · this week '+fmt(f.week_dist)+' m</span></span><span class="acts">'+btn('chfr:'+esc(f.username),'Challenge')+btn('frdel:'+esc(f.username),'✕','danger icon',' aria-label="Remove '+esc(f.username)+'"')+'</span></div>').join('');
+const ch=C.challenges.map(c=>'<div class="rw2 wrap dcard">'+face(c.owner)+'<span class="grow"><b>'+esc(c.owner)+'\'s Challenge</b><span class="sub">'+esc(modesText(c.mods))+' · '+c.players+' player'+(c.players==1?'':'s')+' · '+(c.top==null?'no runs yet':'top '+fmt(c.top)+' m')+' · ends in '+left(c.expires_at)+'</span><span class="sub">You: '+(c.my_best==null?'<b>not played yet</b>':fmt(c.my_best)+' m')+'</span></span><span class="acts">'+btn('chview:'+c.code,'View','alt')+btn('chplay:'+c.code,'Play','ok')+'</span></div>').join('');
+const fr='<div class="crew">'+F.friends.map(f=>'<div class="pal">'+face(f.username)+'<b>'+esc(f.username)+'</b><span>'+fmt(f.best)+' m</span><span aria-label="Won '+(f.won|0)+', lost '+(f.lost|0)+'">'+(f.won|0)+' – '+(f.lost|0)+'</span><span class="acts">'+btn('chfr:'+esc(f.username),'⚔️','icon',' aria-label="Dare '+esc(f.username)+'"')+btn('frdel:'+esc(f.username),'✕','danger icon',' aria-label="Remove '+esc(f.username)+'"')+'</span></div>').join('')+'</div>';
 const S={ch:sec('swords','Challenges',C.challenges.length?C.challenges.length+' Open':'')+'<p class="sm">Everyone in a challenge runs the exact same obstacle layout. The best distance in 3 days wins.</p>'+(ch||'<div class="empty">No open challenges yet. Start one and send the link!</div>')
 +'<div class="rw2">'+btn('chnew','+ New Challenge')+'<input id="chc" class="in code" maxlength="6" placeholder="Code" aria-label="Challenge code">'+btn('chjoin','Join','alt')+'</div>'
 ,fr:sec('people','Friends',F.friends.length?F.friends.length+' of 50':'')+(fr||'<div class="empty">No friends yet. Search for a username below.</div>')
 +'<div class="rw2"><input id="q" class="in" placeholder="Find players by username" autocapitalize="none" aria-label="Find players">'+btn('frsearch','Search')+'</div><div id="res"></div>'
 ,team:teamHtml(T.team)},open=C.challenges.filter(c=>c.my_best==null).length;
-$('pg').innerHTML=segBar(frView,[['ch','Challenges'+(open?' · '+open:'')],['fr','Friends'],['team','Team']],'frv')+S[frView]}catch(e){renderInto('fr',failHtml(e))}}
+$('pg').innerHTML='<div class="me-crew">'+hero()+'<b>'+esc(uname)+'</b></div>'+tabBubbles(frView,[['ch','Dares','swords','#ff4fa3'],['fr','Friends','people','#22d3ee'],['team','Team','flag','#ffc43a']],'frv')+S[frView]}catch(e){renderInto('fr',failHtml(e))}}
 function teamHtml(t){if(!t)return sec('🍳','Team')+'<p class="sm">Run together: every member\'s distance fills a weekly team chest.</p><div class="rw2"><input id="tmn" class="in" maxlength="20" placeholder="New team name" aria-label="New team name">'+btn('tmnew','Create')+'</div><div class="rw2"><input id="tmc" class="in code" maxlength="6" placeholder="Invite code" aria-label="Team invite code">'+btn('tmjoin','Join','alt')+'</div>';
 if(tchest.w!==t.week)tchest={w:t.week,cl:[]};
 const chest=TEAM_CHEST.map((c,i)=>{const got=tchest.cl.includes(i),ok=t.week_dist>=c.d;return '<div class="rw2 col"><div class="row"><b>'+(got?'✓':'🎁')+' Chest '+(i+1)+' · '+fmt(c.d)+' m</b>'+(got?chip('Claimed','ok'):ok?btn('tmclaim:'+i,'Claim +'+c.gc+' coins','ok'):chip('+'+c.gc+' coins'))+'</div>'+bar(t.week_dist/c.d,got?'done':ok?'ready':'')+'</div>'}).join('');
@@ -67,7 +69,7 @@ return '<div class="rw2 col"><span class="sub">'+(pendingCode?'Sign in to play t
 +'<button class="pb wide" data-a="acctgo"'+(acctBusy?' disabled':'')+'>'+(acctBusy?'Please Wait…':up?'Create Account':'Sign In')+'</button></div>'}
 function streakHtml(){if(!online()||!prof)return '';return sec('🔥','Streak')+'<div class="rw2 wrap"><span class="grow"><b>'+prof.streak+' day'+(prof.streak==1?'':'s')+'</b> '+(prof.played_today?chip('Done Today ✓','ok'):chip('Run Today to Keep It','gold'))+'<span class="sub">🛡️ Shields: '+prof.shields+' of 2. A shield saves your streak if you miss one day.</span></span>'+(prof.shields<2?btn('shield','Buy Shield · 300 coins'):'')+'</div>'}
 function mePage(){let th='auto';try{th=localStorage.getItem('b3theme')||'auto'}catch(e){}
-$('pg').innerHTML=sec('id','Account')+acctUI()+streakHtml()
+$('pg').innerHTML=hero()+sec('id','Account')+acctUI()+streakHtml()
 +sec('🎨','Appearance')+segBar(th,[['auto','Night'],['light','Light'],['dark','Dark']],'theme')
 +sec('🔤','Font')+segBar(fontSel,FONTS,'font')
 +sec('❓','Help')+'<div class="rw2"><span class="grow">How to Play<span class="sub">Controls, the Dosa Gap, and which foods to grab or dodge.</span></span>'+btn('tab:guide','Open Guide')+'</div>'

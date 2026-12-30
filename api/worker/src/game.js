@@ -299,7 +299,9 @@ export function gameRoutes(h) {
     const { user } = await requireUser(request, env);
     const week = weekOf(dayOf(now()));
     const rows = (await env.DB.prepare(
-      `SELECT u.username, s.best, w.dist AS week_dist
+      `SELECT u.username, s.best, w.dist AS week_dist,
+         (SELECT COUNT(*) FROM challenge_entries a JOIN challenge_entries b ON b.challenge_id = a.challenge_id WHERE a.user_id = f.user_id AND b.user_id = f.friend_id AND a.best > b.best) AS won,
+         (SELECT COUNT(*) FROM challenge_entries a JOIN challenge_entries b ON b.challenge_id = a.challenge_id WHERE a.user_id = f.user_id AND b.user_id = f.friend_id AND a.best < b.best) AS lost
        FROM friends f JOIN users u ON u.id = f.friend_id
        LEFT JOIN scores s ON s.board = 'all' AND s.user_id = f.friend_id
        LEFT JOIN weekly w ON w.user_id = f.friend_id AND w.week = ?

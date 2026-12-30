@@ -11,13 +11,13 @@ const ln=t=>'<div>'+t+'</div>';
 function finCard(head,stats,lines){$('fin').innerHTML='<div class="dm">'+head+'</div><div class="gst">'+stats.map(s=>'<div><b>'+s[0]+'</b><small>'+s[1]+'</small></div>').join('')+'</div><div class="gl" id="gl">'+lines+'</div>'}
 function finOnline(r){if(!r)return '';if(r.error)return ln('<small>⚠️ Run not sent to the league ('+esc(r.error=='offline'?'offline':r.error.replace(/_/g,' '))+').</small>');
 let s='';if(r.daily)s+=ln('🗓️ Daily Tawa: best '+fmt(r.daily.best)+' m · '+(r.daily.rank?'#'+r.daily.rank:'100+')+' today');
-if(r.challenge)s+=ln('⚔️ Challenge: '+(r.challenge.rank==1?'🥇 you lead':'#'+r.challenge.rank)+' with '+fmt(r.challenge.best)+' m');
+if(r.challenge)s+='<div class="dres"><h2>'+(r.challenge.rank==1?'🏆 You won the dare!':'You are #'+r.challenge.rank+' in this dare')+'</h2><span>'+fmt(r.challenge.best)+' m</span></div>';
 s+=ln(DIV_IC[r.week.division]+' '+r.week.name+' League: #'+r.week.rank+' · '+fmt(r.week.dist)+' m this week'+(r.week.moved>0?' · promoted ⬆️':r.week.moved<0?' · relegated ⬇️':''));
 if(r.streak.extended)s+=ln('🔥 Streak: '+r.streak.days+' day'+(r.streak.days==1?'':'s')+'!');
 if(r.best===r.dist&&r.rank)s+=ln('🌍 All-time rank #'+r.rank);return s}
 function goButtons(){if(DELHI||runEv=='delhi'){$('gox').innerHTML='';return}const r=lastFinish,b=[];
 if(runEv!='chase')b.push('<button class="gob hot" data-g="brag">📸 Brag Card</button>');
-if(!online()&&ACCT_API&&runEv!='chase')b.push('<button class="gob" data-g="signin">🏆 Sign In to Join the League</button>');
+if(!online()&&ACCT_API&&runEv!='chase')b.push('<button class="gob" data-g="signin">⚔️ Sign Up to Dare Friends</button>');
 if(r&&r.result)b.push('<button class="gob" data-g="chal">⚔️ Send Dare</button><div id="dfr" class="dfr"></div>');if(r&&r.result)setTimeout(dareChips,0);
 if(runEv!='chase')b.push('<button class="gob" data-g="share">📤 Share</button>');
 $('gox').innerHTML=b.join('')}

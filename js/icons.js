@@ -113,6 +113,7 @@ const ORBK=['bonda','zap','turtle','chilli','kaapi','lifesaver','basket','people
 const IS=new THREE.Scene();IS.add(new THREE.HemisphereLight(0xffffff,0x333333,1.15));const idl=new THREE.DirectionalLight(0xffffff,.55);idl.position.set(1,2,3);IS.add(idl);
 const ORB={};ORBK.forEach(k=>{const g=mkOrb(k);g.visible=false;IS.add(g);ORB[k]=g});
 {const g=new THREE.Group(),o=dosa.clone();o.visible=true;o.position.set(0,0,0);o.rotation.set(0,Math.PI,0);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),k=1.6/Math.max(z.x,z.y);o.scale.multiplyScalar(k);o.position.copy(c).multiplyScalar(-k);g.add(o);g.visible=false;IS.add(g);ORB.dosa=g;ORBK.push('dosa')}
+let auraSel='#7c4dff';try{auraSel=localStorage.getItem('b3aura')||auraSel}catch(e){}
 let gearSel='none',moveSel='run',worn=[];try{gearSel=localStorage.getItem('b3gear')||gearSel;moveSel=localStorage.getItem('b3move')||moveSel}catch(e){}
 // Gear is fitted to the selected character's body and eye line.
 function dressOrbs(){const g=ORB[CH[sel].i],key=CH[sel].i+gearSel;if(!g||worn.key==key)return;if(worn.g)worn.g.parent.remove(worn.g);worn={key};if(gearSel=='none')return;
