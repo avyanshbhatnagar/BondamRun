@@ -514,7 +514,7 @@ export function gameRoutes(h) {
     if (!p.team_id) return null;
     const week = weekOf(dayOf(now()));
     const t = await env.DB.prepare(
-      'SELECT t.id, t.name, t.code, u.username AS owner, tw.dist FROM teams t JOIN users u ON u.id = t.owner LEFT JOIN team_weekly tw ON tw.team_id = t.id AND tw.week = ? WHERE t.id = ?'
+      'SELECT t.id, t.name, t.code, t.open, u.username AS owner, tw.dist FROM teams t JOIN users u ON u.id = t.owner LEFT JOIN team_weekly tw ON tw.team_id = t.id AND tw.week = ? WHERE t.id = ?'
     ).bind(week, p.team_id).first();
     if (!t) return null;
     const members = (await env.DB.prepare(
@@ -522,7 +522,7 @@ export function gameRoutes(h) {
        LEFT JOIN weekly w ON w.user_id = p.user_id AND w.week = ? WHERE p.team_id = ? ORDER BY week_dist DESC LIMIT ${MAX_TEAM}`
     ).bind(week, t.id).all()).results;
     const above = t.dist ? (await env.DB.prepare('SELECT COUNT(*) AS n FROM team_weekly WHERE week = ? AND dist > ?').bind(week, t.dist).first()).n : null;
-    return { name: t.name, code: t.code, owner: t.owner, week, week_dist: t.dist || 0, rank: above === null ? null : above + 1, members };
+    return { name: t.name, code: t.code, open: !!t.open, owner: t.owner, week, week_dist: t.dist || 0, rank: above === null ? null : above + 1, members };
   }
 
   async function myTeam(request, env) {
@@ -564,7 +564,7 @@ export function gameRoutes(h) {
     await requireUser(request, env);
     const q = (new URL(request.url).searchParams.get('q') || '').trim().toLowerCase().slice(0, 20).replace(/[%_\\]/g, '\\$&');
     const { results } = await env.DB.prepare(
-      `SELECT t.name, COUNT(p.user_id) AS members, COALESCE(MAX(tw.dist), 0) AS dist FROM teams t
+      `SELECT t.name, t.open, COUNT(p.user_id) AS members, COALESCE(MAX(tw.dist), 0) AS dist FROM teams t
          JOIN profiles p ON p.team_id = t.id
          LEFT JOIN team_weekly tw ON tw.team_id = t.id AND tw.week = ?
         WHERE t.name_lc LIKE ? ESCAPE '\\'
@@ -611,16 +611,37 @@ export function gameRoutes(h) {
       ? await env.DB.prepare('SELECT id FROM teams WHERE name_lc = ?').bind(String(b.name).toLowerCase()).first()
       : await env.DB.prepare('SELECT id FROM teams WHERE code = ?').bind(code).first();
     if (!t) throw new HttpError(404, 'team_not_found');
+    if (b.name && !(await env.DB.prepare('SELECT 1 AS n FROM teams WHERE id = ?1 AND open = 1 UNION SELECT 1 FROM crew_invites WHERE team_id = ?1 AND to_id = ?2').bind(t.id, user.id).first()))
+      throw new HttpError(403, 'invite_only');
     const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM profiles WHERE team_id = ? AND user_id != ?').bind(t.id, user.id).first();
     if (n.n >= MAX_TEAM) throw new HttpError(409, 'team_full');
     await setTeam(env, user.id, t.id);
+    await handOver(env, user.id);
     await env.DB.prepare('DELETE FROM crew_invites WHERE to_id = ?').bind(user.id).run();
     return [200, { team: await teamOf(env, user.id) }];
+  }
+
+  // A crew whose owner has left passes to a remaining member.
+  async function handOver(env, uid) {
+    await env.DB.prepare(
+      `UPDATE teams SET owner = (SELECT user_id FROM profiles WHERE team_id = teams.id LIMIT 1)
+        WHERE owner = ? AND EXISTS (SELECT 1 FROM profiles WHERE team_id = teams.id)
+          AND NOT EXISTS (SELECT 1 FROM profiles WHERE team_id = teams.id AND user_id = teams.owner)`).bind(uid).run();
+  }
+
+  async function setTeamOpen(request, env) {
+    const { user } = await requireUser(request, env);
+    const open = (await readJson(request)).open === true ? 1 : 0;
+    const r = await env.DB.prepare('UPDATE teams SET open = ? WHERE owner = ? AND id = (SELECT team_id FROM profiles WHERE user_id = ?)')
+      .bind(open, user.id, user.id).run();
+    if (!r.meta.changes) throw new HttpError(403, 'not_owner');
+    return [200, { open: !!open }];
   }
 
   async function leaveTeam(request, env) {
     const { user } = await requireUser(request, env);
     await env.DB.prepare('UPDATE profiles SET team_id = NULL WHERE user_id = ?').bind(user.id).run();
+    await handOver(env, user.id);
     return [200, { ok: true }];
   }
 
@@ -660,6 +681,7 @@ export function gameRoutes(h) {
       'POST /api/teams/leave': leaveTeam,
       'GET /api/teams/top': topTeams,
       'GET /api/teams/browse': browseTeams,
+      'POST /api/teams/open': setTeamOpen,
       'GET /api/teams/invites': teamInvites,
       'POST /api/teams/invite': inviteToTeam,
       'POST /api/teams/decline': declineInvite,
