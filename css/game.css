@@ -412,3 +412,19 @@ body h1,body h1 *,body h2,body h2 *,body h3,body h3 *,.bst,.bub small{font-weigh
 .pfs{display:flex;gap:8px;width:100%}.pfs div{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px 4px;border-radius:16px;background:#ffffff14;font-size:12px}.pfs b{font-size:18px}
 .pbtn{border:0;border-radius:22px;padding:10px 18px;color:#fff;background:linear-gradient(100deg,#ff4d2e,#ffab1f);font-family:var(--font-display)}.pbtn.add{width:100%;padding:14px;font-size:18px}.pbtn.no{background:#ffffff1c}.pbtn:disabled{background:#2f9e4f}
 .pbtn,.pbtn:active{box-shadow:none}
+
+/* map path */
+.mpath{display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(90deg,transparent calc(50% - 4px),#22d3ee55 0 calc(50% + 4px),transparent 0)}
+.mpath button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--ink);width:150px;font-family:var(--font-display);cursor:pointer}
+.mpath button:nth-child(odd){transform:translateX(-78px)}.mpath button:nth-child(even){transform:translateX(78px)}
+.mpath span{width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;border:4px solid #22d3ee;background:#1a2048}.mpath button:nth-child(even) span{border-color:#ff4fa3}
+/* account tiles, shop tiles, gear pictures, add circle */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;border:0;border-radius:26px;background:#ffffff14;color:var(--ink);font-family:var(--font-display);cursor:pointer}.tl span{font-size:34px}
+button.pic{padding:2px;min-height:62px}button.pic img{display:block;margin:auto}
+.pal.plus{justify-content:center;font-size:34px;border:3px dashed #fff8;background:none;color:var(--ink);cursor:pointer}
+#pg.shoptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}#pg.shoptiles>*{grid-column:1/-1}#pg.shoptiles>.rw2{grid-column:auto;flex-direction:column;align-items:center;text-align:center;border-radius:28px}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.tl{min-width:0;font-size:13px;padding:4px}.tl,.mpath button{box-shadow:none}.mpath button{width:170px}.mpath small{font-size:13px}
+#pg.shoptiles{grid-template-columns:repeat(2,minmax(0,1fr))}#pg.shoptiles>*{min-width:0}
+
+.scene .hc{background:none;width:100%;display:flex;justify-content:center}.scene .hc .orb.chase{width:min(100%,44vh,380px);height:min(100vw,44vh,380px)}
+.scene .cname{margin-top:4px}

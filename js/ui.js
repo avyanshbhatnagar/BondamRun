@@ -17,7 +17,7 @@ const hero=()=>'<div class="herob" style="--aura:'+auraSel+'"><b class="orb" dat
 function home(){const t=spinLeft(),C=CH[sel],md=MK.filter(m=>mo[m[0]]).map(m=>m[1]),ev=curEvent();
 return '<div class="hm2">'
 +'<div class="side l">'+bubble('spin','spin','Spin','#ff4fa3',t?'':'!')+'</div><div class="side r">'+bubble('tab:ev','event',ev.n,'#ffc43a')+'</div>'
-+'<div class="scene"><b class="orb dz" data-k="dosa"></b><div class="hc" style="--aura:'+auraSel+'" data-a="secrettap"><b class="orb" data-mv="1" data-k="'+C.i+'"></b></div><button class="cname" data-a="tab:shop">'+esc(C.n)+'</button></div>'
++'<div class="scene"><div class="hc" data-a="secrettap"><b class="orb chase" data-k="chase" role="img" aria-label="Your runner fleeing the Dosa"></b></div><button class="cname" data-a="tab:shop">'+esc(C.n)+'</button></div>'
 +(!pendingCode&&dareList[0]?'<button class="dare" data-a="chview:'+esc(dareList[0].code)+'">⚔️ '+esc(dareList[0].owner)+' dares you'+(dareList[0].top?': '+fmt(dareList[0].top)+' m':'')+' ▸</button>':'')
 +(pendingCode?'<button class="dare" data-a="chview:'+esc(pendingCode)+'">⚔️ You were dared! Code '+esc(pendingCode)+' ▸</button>':'')
 +'<div class="go">'+bubble('tab:routes','flag','Map','#22d3ee')+'<button class="playr" data-a="play" aria-label="Play">▶</button>'+bubble('daily','calendar','Daily','#8b5cff')+'</div>'

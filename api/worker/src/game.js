@@ -327,14 +327,14 @@ export function gameRoutes(h) {
     const s = await q("SELECT best FROM scores WHERE board = 'all' AND user_id = ?", f.id);
     const p = await q('SELECT streak, streak_day FROM profiles WHERE user_id = ?', f.id);
     const g = await q('SELECT data FROM progress WHERE user_id = ?', f.id);
-    let coins = 0;
-    try { coins = Math.max(0, Math.floor(Number(JSON.parse(g.data).gc) || 0)); } catch { /* no save yet */ }
+    let coins = 0, sel = 0;
+    try { const d = JSON.parse(g.data); coins = Math.max(0, Math.floor(Number(d.gc) || 0)); sel = Math.max(0, Math.floor(Number(d.sel) || 0)); } catch { /* no save yet */ }
     const has = async (table, a, b, x, y) => !!(await q(`SELECT 1 AS n FROM ${table} WHERE ${a} = ? AND ${b} = ?`, x, y));
     const status = f.id === user.id ? 'self'
       : (await has('friends', 'user_id', 'friend_id', user.id, f.id)) ? 'friends'
       : (await has('friend_requests', 'from_id', 'to_id', user.id, f.id)) ? 'sent'
       : (await has('friend_requests', 'from_id', 'to_id', f.id, user.id)) ? 'incoming' : 'none';
-    return [200, { username: f.username, best: (s && s.best) || 0, streak: p && p.streak_day >= dayOf(now()) - 1 ? p.streak : 0, coins, status }];
+    return [200, { username: f.username, best: (s && s.best) || 0, streak: p && p.streak_day >= dayOf(now()) - 1 ? p.streak : 0, coins, sel, status }];
   }
 
   async function befriend(env, a, b) {
