@@ -210,7 +210,8 @@ export function gameRoutes(h) {
     if (r.c) {
       const e = await env.DB.prepare('SELECT best FROM challenge_entries WHERE challenge_id = ? AND user_id = ?').bind(r.c, uid).first();
       const a = await env.DB.prepare('SELECT COUNT(*) AS n FROM challenge_entries WHERE challenge_id = ? AND best > ?').bind(r.c, e.best).first();
-      out.challenge = { best: e.best, rank: a.n + 1 };
+      const c = await env.DB.prepare('SELECT code FROM challenges WHERE id = ?').bind(r.c).first();
+      out.challenge = { best: e.best, rank: a.n + 1, code: c && c.code };
     }
     if (r.s !== null && r.s !== undefined) out.result = await seal(env, 'res', { u: uid, s: r.s, m: r.m, dist, t: tMs });
     return [200, out];

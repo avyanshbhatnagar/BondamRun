@@ -18,15 +18,17 @@ if(r.best===r.dist&&r.rank)s+=ln('🌍 All-time rank #'+r.rank);return s}
 function goButtons(){if(DELHI||runEv=='delhi'){$('gox').innerHTML='';return}const r=lastFinish,b=[];
 if(runEv!='chase')b.push('<button class="gob hot" data-g="brag">📸 Brag Card</button>');
 if(!online()&&ACCT_API&&runEv!='chase')b.push('<button class="gob" data-g="signin">⚔️ Sign Up to Dare Friends</button>');
-if(r&&r.result)b.push('<button class="gob" data-g="chal">⚔️ Send Dare</button><div id="dfr" class="dfr"></div>');if(r&&r.result)setTimeout(dareChips,0);
-if(runEv!='chase')b.push('<button class="gob" data-g="share">📤 Share</button>');
+if(r&&r.result)b.push('<h3 class="who">Who can beat it?</h3><div id="dfr" class="dfr"></div><button class="gob" data-g="chal">⚔️ Send Dare</button>');if(r&&r.result)setTimeout(dareChips,0);
+if(runEv!='chase')b.push('<button class="gob" data-g="share">🔗 Share link</button>');
+b.push(resultsNav());
 $('gox').innerHTML=b.join('')}
 function fin2(){const d=Math.floor(dist);let x='';
 if(runEv!='chase'){if(prevBest>0&&d<prevBest&&d>=prevBest*.75)x+=ln('😤 Only <b>'+fmt(prevBest-d)+' m</b> short of your best!');else if(prevBest>0&&d>prevBest)x+=ln('🎉 New personal best: +'+fmt(d-prevBest)+' m!');
 const nx=GH[GHi];if(nx&&nx.n!='Your best')x+=ln('👻 '+esc(nx.n)+' was only '+fmt(nx.d-d)+' m ahead.')}
 if(nmRun)x+=ln('⚡ '+nmRun+' close call'+(nmRun==1?'':'s'));
+$('fin').insertAdjacentHTML('afterbegin',resultsTop(d));
 $('gl').innerHTML+=x+(online()&&runEv!='chase'?'<span id="fon">'+ln('<small>Sending to the league…</small>')+'</span>':'');sv();goButtons();
-netRunFinish(d).then(r=>{const e=$('fon');if(e)e.innerHTML=finOnline(r);goButtons();if(r&&!r.error&&st=='over'){netDrop('chs','friends','team','teams','league','lb_all','lb_daily')}})}
+netRunFinish(d).then(r=>{if(r&&r.challenge&&r.challenge.code&&st=='over')dareResult(r.challenge.code);const e=$('fon');if(e)e.innerHTML=finOnline(r);goButtons();if(r&&!r.error&&st=='over'){netDrop('chs','friends','team','teams','league','lb_all','lb_daily')}})}
 function pop(t){const d=document.createElement('div');d.className='vt';d.textContent=t;d.style.cssText='left:0;right:0;margin:0 auto;width:max-content;top:64%;font-size:18px';document.body.appendChild(d);setTimeout(()=>d.remove(),800)}
 function collectFx(kind){const d=document.createElement('div');d.className='collect-fx '+kind;d.setAttribute('aria-hidden','true');for(let i=0;i<8;i++){const p=document.createElement('i'),a=i*Math.PI/4;p.style.setProperty('--dx',Math.cos(a)*34+'px');p.style.setProperty('--dy',Math.sin(a)*34+'px');p.style.animationDelay=(i%2)*35+'ms';d.appendChild(p)}document.body.appendChild(d);setTimeout(()=>d.remove(),650)}
 function nearMiss(){nmc++;nmRun++;coins+=1;gap=Math.min(GM,gap+.3);maxNm=Math.max(maxNm,nmRun);if(nmc%5==0){coins+=5;pop('🔥 Combo x'+nmc+'  +5');buzz([14,25,14])}else{pop(nmc>1?'Close! x'+nmc:'Close!');buzz(12)}beep(1400,.05,'sine',.03)}
