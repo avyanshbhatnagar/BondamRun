@@ -319,6 +319,62 @@ export function gameRoutes(h) {
     return u;
   };
 
+  // Public game stats for a player, plus where the two of you stand.
+  async function getPlayer(request, env) {
+    const { user } = await requireUser(request, env);
+    const f = await findUser(env, new URL(request.url).searchParams.get('name'));
+    const q = (sql, ...a) => env.DB.prepare(sql).bind(...a).first();
+    const s = await q("SELECT best FROM scores WHERE board = 'all' AND user_id = ?", f.id);
+    const p = await q('SELECT streak, streak_day FROM profiles WHERE user_id = ?', f.id);
+    const g = await q('SELECT data FROM progress WHERE user_id = ?', f.id);
+    let coins = 0;
+    try { coins = Math.max(0, Math.floor(Number(JSON.parse(g.data).gc) || 0)); } catch { /* no save yet */ }
+    const has = async (table, a, b, x, y) => !!(await q(`SELECT 1 AS n FROM ${table} WHERE ${a} = ? AND ${b} = ?`, x, y));
+    const status = f.id === user.id ? 'self'
+      : (await has('friends', 'user_id', 'friend_id', user.id, f.id)) ? 'friends'
+      : (await has('friend_requests', 'from_id', 'to_id', user.id, f.id)) ? 'sent'
+      : (await has('friend_requests', 'from_id', 'to_id', f.id, user.id)) ? 'incoming' : 'none';
+    return [200, { username: f.username, best: (s && s.best) || 0, streak: p && p.streak_day >= dayOf(now()) - 1 ? p.streak : 0, coins, status }];
+  }
+
+  async function befriend(env, a, b) {
+    for (const id of [a, b]) {
+      const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM friends WHERE user_id = ?').bind(id).first();
+      if (n.n >= MAX_FRIENDS) throw new HttpError(409, 'friend_limit');
+    }
+    const add = 'INSERT OR IGNORE INTO friends (user_id, friend_id, created_at) VALUES (?, ?, ?)';
+    await env.DB.batch([
+      env.DB.prepare(add).bind(a, b, now()), env.DB.prepare(add).bind(b, a, now()),
+      env.DB.prepare('DELETE FROM friend_requests WHERE (from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)').bind(a, b),
+    ]);
+  }
+
+  async function listRequests(request, env) {
+    const { user } = await requireUser(request, env);
+    const { results } = await env.DB.prepare(
+      'SELECT u.username FROM friend_requests r JOIN users u ON u.id = r.from_id WHERE r.to_id = ? ORDER BY r.created_at DESC LIMIT 20').bind(user.id).all();
+    return [200, { requests: results.map((r) => r.username) }];
+  }
+
+  // { username } sends a request; { username, accept: true|false } answers one.
+  async function friendRequest(request, env) {
+    const { user } = await requireUser(request, env);
+    const b = await readJson(request);
+    const f = await findUser(env, b.username);
+    if (f.id === user.id) throw new HttpError(400, 'cannot_add_self');
+    const theirs = await env.DB.prepare('SELECT 1 AS n FROM friend_requests WHERE from_id = ? AND to_id = ?').bind(f.id, user.id).first();
+    if (b.accept === false) {
+      await env.DB.prepare('DELETE FROM friend_requests WHERE from_id = ? AND to_id = ?').bind(f.id, user.id).run();
+      return [200, { status: 'none' }];
+    }
+    if (theirs) { await befriend(env, user.id, f.id); return [200, { status: 'friends' }]; }
+    if (b.accept) throw new HttpError(404, 'request_not_found');
+    const hit = await h.throttleHit(env, `freq:${user.id}`, { max: 30, window: 3600 });
+    if (hit.n > 30) throw new HttpError(429, 'too_many_attempts');
+    await env.DB.prepare('INSERT OR IGNORE INTO friend_requests (from_id, to_id, created_at) VALUES (?, ?, ?)').bind(user.id, f.id, now()).run();
+    return [200, { status: 'sent' }];
+  }
+
   async function addFriend(request, env) {
     const { user } = await requireUser(request, env);
     const f = await findUser(env, (await readJson(request)).username);
@@ -543,6 +599,9 @@ export function gameRoutes(h) {
       'GET /api/challenges': myChallenges,
       'POST /api/challenges': createChallenge,
       'GET /api/push/key': pushKey,
+      'GET /api/player': getPlayer,
+      'GET /api/requests': listRequests,
+      'POST /api/requests': friendRequest,
       'POST /api/push': pushSub,
       'GET /api/teams/me': myTeam,
       'POST /api/teams': createTeam,
