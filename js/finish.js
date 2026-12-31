@@ -22,4 +22,4 @@ function gearPics(pg){pg.querySelectorAll('[data-a^="gear:"]').forEach(b=>{if(b.
 function addCircle(pg){const c=pg.querySelector('.crew');if(c&&!c.querySelector('.plus'))c.insertAdjacentHTML('beforeend','<button class="pal plus" aria-label="Add a friend">+</button>')}
 const decorate=()=>{const pg=$('pg');pg.classList.toggle('shoptiles',tab=='shop'&&(shopView=='items'||shopView=='work'));mapPath(pg);accountTiles(pg);gearPics(pg);addCircle(pg)};
 new MutationObserver(decorate).observe($('pg'),{childList:true,subtree:true});
-$('pg').addEventListener('click',e=>{if(e.target.closest('.plus')){const i=$('pg').querySelector('input[type=search],input');if(i){i.focus();i.scrollIntoView({block:'center'})}}});
+$('pg').addEventListener('click',e=>{if(e.target.closest('.plus')){openFriends()}});

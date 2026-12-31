@@ -14,13 +14,13 @@ const segBar=(cur,items,act)=>'<div class="seg" role="tablist">'+items.map(s=>'<
 
 /* ---------- League tab ---------- */
 async function leaguePage(){if(!online()){$('pg').innerHTML=needAcct('trophy','League','Weekly leagues, all-time and daily leaderboards need an account. Solo play works without one.');return}
-const head=sec('trophy','League')+tabBubbles(lgView,[['week','Week','trophy','#ffc43a'],['all','All Time','medal','#8b5cff'],['daily','Daily','calendar','#22d3ee'],['teams','Teams','people','#ff4fa3']],'lgv');
+const head=sec('trophy','League')+tabBubbles(lgView,[['week','Week','trophy','#ffc43a'],['all','All Time','medal','#8b5cff'],['daily','Daily','calendar','#22d3ee'],['teams','Crews','people','#ff4fa3']],'lgv');
 $('pg').innerHTML=head+loading;const me=acct.user.username;
 try{let body='';
 if(lgView=='week'){const L=await netGet('league','/api/league');const n=L.rows.length,mv=L.joined?L.move:0;
 body='<div class="rw2 col me"><div class="hero-card"><span class="big">'+DIV_IC[L.division]+'</span><span class="grow"><b>'+L.name+' League</b><span class="sub">Total distance this week · ends in '+left(L.ends)+'</span></span></div><span class="sub">'+(mv?'Top '+mv+' move up 🟢 · bottom '+mv+' move down 🔴.':'Groups of 10 or more promote and relegate each week.')+'</span></div>'
 +(L.joined?L.rows.map((r,i)=>rankRow(i,esc(r.username)+(r.me?' (You)':''),fmt(r.dist)+' m',(r.me?'me ':'')+(mv&&i<mv&&L.division<4?'up':mv&&i>=n-mv&&L.division>0?'down':''))).join(''):'<div class="empty">Finish one run this week to join a group of up to 30 players.</div><button class="pb wide" data-a="play">Run Now</button>')}
-else if(lgView=='teams'){const T=await netGet('teams','/api/teams/top',120000);body='<p class="sm">Teams ranked by the distance all members ran this week.</p>'+rowsHtml(T.rows.map(r=>({username:r.name,dist:r.dist})),r=>fmt(r.dist)+' m')}
+else if(lgView=='teams'){const T=await netGet('teams','/api/teams/top',120000);body='<p class="sm">Crews ranked by the distance all members ran this week.</p>'+rowsHtml(T.rows.map(r=>({username:r.name,dist:r.dist})),r=>fmt(r.dist)+' m')}
 else{const B=await netGet('lb_'+lgView,'/api/leaderboard?board='+lgView);
 body=(lgView=='daily'?'<p class="sm">Daily Tawa #'+(B.day-DAY0+1)+': the same obstacle layout for everyone today, standard rules.</p>':'<p class="sm">Best single run in any mode.</p>')+rowsHtml(B.rows,r=>fmt(r.best)+' m',me)
 +'<div class="rw2 me"><span class="lb"><b class="rk">'+(B.me?(B.me.rank||'100+'):'–')+'</b><span>You</span></span><b class="val">'+(B.me?fmt(B.me.best)+' m':'No run yet')+'</b></div>'
@@ -28,7 +28,7 @@ body=(lgView=='daily'?'<p class="sm">Daily Tawa #'+(B.day-DAY0+1)+': the same ob
 renderInto('lg',head+body)}catch(e){renderInto('lg',head+failHtml(e))}}
 
 /* ---------- Friends tab: challenges, friends, team ---------- */
-async function socialPage(){if(!online()){$('pg').innerHTML=needAcct('swords','Friends & Challenges','Add friends, send challenge links and join a team with a free account.');return}
+async function socialPage(){if(!online()){$('pg').innerHTML=needAcct('swords','Friends & Challenges','Add friends, send challenge links and join a crew with a free account.');return}
 $('pg').innerHTML=loading;
 try{const [C,F,T]=await Promise.all([netGet('chs','/api/challenges'),netGet('friends','/api/friends'),netGet('team','/api/teams/me')]);
 const ch=C.challenges.map(c=>'<div class="rw2 wrap dcard">'+face(c.owner)+'<span class="grow"><b>'+esc(c.owner)+'\'s Challenge</b><span class="sub">'+esc(modesText(c.mods))+' · '+c.players+' player'+(c.players==1?'':'s')+' · '+(c.top==null?'no runs yet':'top '+fmt(c.top)+' m')+' · ends in '+left(c.expires_at)+'</span><span class="sub">You: '+(c.my_best==null?'<b>not played yet</b>':fmt(c.my_best)+' m')+'</span></span><span class="acts">'+btn('chview:'+c.code,'View','alt')+btn('chplay:'+c.code,'Play','ok')+'</span></div>').join('');
@@ -36,15 +36,15 @@ const fr=requestsHtml()+'<div class="crew">'+F.friends.map(f=>'<div class="pal">
 const S={ch:sec('swords','Challenges',C.challenges.length?C.challenges.length+' Open':'')+'<p class="sm">Everyone in a challenge runs the exact same obstacle layout. The best distance in 3 days wins.</p>'+(ch||'<div class="empty">No open challenges yet. Start one and send the link!</div>')
 +'<div class="rw2">'+btn('chnew','+ New Challenge')+'<input id="chc" class="in code" maxlength="6" placeholder="Code" aria-label="Challenge code">'+btn('chjoin','Join','alt')+'</div>'
 ,fr:sec('people','Friends',F.friends.length?F.friends.length+' of 50':'')+(fr||'<div class="empty">No friends yet. Search for a username below.</div>')
-+'<div class="rw2"><input id="q" class="in" placeholder="Find players by username" autocapitalize="none" aria-label="Find players">'+btn('frsearch','Search')+'</div><div id="res"></div>'
++'<button class="pbtn add" data-open="friends">🔍 Find Friends</button>'
 ,team:teamHtml(T.team)},open=C.challenges.filter(c=>c.my_best==null).length;
-$('pg').innerHTML='<div class="me-crew">'+hero()+'<b>'+esc(uname)+'</b></div>'+tabBubbles(frView,[['ch','Dares','swords','#ff4fa3'],['fr','Friends','people','#22d3ee'],['team','Team','flag','#ffc43a']],'frv')+S[frView]}catch(e){renderInto('fr',failHtml(e))}}
-function teamHtml(t){if(!t)return sec('🍳','Team')+'<p class="sm">Run together: every member\'s distance fills a weekly team chest.</p><div class="rw2"><input id="tmn" class="in" maxlength="20" placeholder="New team name" aria-label="New team name">'+btn('tmnew','Create')+'</div><div class="rw2"><input id="tmc" class="in code" maxlength="6" placeholder="Invite code" aria-label="Team invite code">'+btn('tmjoin','Join','alt')+'</div>';
+$('pg').innerHTML='<div class="me-crew">'+hero()+'<b>'+esc(uname)+'</b></div>'+tabBubbles(frView,[['ch','Dares','swords','#ff4fa3'],['fr','Friends','people','#22d3ee'],['team','Crew','flag','#ffc43a']],'frv')+S[frView]}catch(e){renderInto('fr',failHtml(e))}}
+function teamHtml(t){if(!t)return invitesHtml()+'<button class="pbtn add" data-open="crews">🔍 Find Crews</button>'+sec('🍳','Crew')+'<p class="sm">Run together: every member\'s distance fills a weekly crew chest.</p><div class="rw2"><input id="tmn" class="in" maxlength="20" placeholder="New crew name" aria-label="New crew name">'+btn('tmnew','Create')+'</div><div class="rw2"><input id="tmc" class="in code" maxlength="6" placeholder="Invite code" aria-label="Crew invite code">'+btn('tmjoin','Join','alt')+'</div>';
 if(tchest.w!==t.week)tchest={w:t.week,cl:[]};
 const chest=TEAM_CHEST.map((c,i)=>{const got=tchest.cl.includes(i),ok=t.week_dist>=c.d;return '<div class="rw2 col"><div class="row"><b>'+(got?'✓':'🎁')+' Chest '+(i+1)+' · '+fmt(c.d)+' m</b>'+(got?chip('Claimed','ok'):ok?btn('tmclaim:'+i,'Claim +'+c.gc+' coins','ok'):chip('+'+c.gc+' coins'))+'</div>'+bar(t.week_dist/c.d,got?'done':ok?'ready':'')+'</div>'}).join('');
-return sec('🍳',esc(t.name),t.rank?'#'+t.rank+' of all teams':'')+'<div class="rw2"><span class="grow"><b>'+fmt(t.week_dist)+' m</b> this week<span class="sub">Invite code <b>'+esc(t.code)+'</b></span></span>'+btn('tmshare:'+esc(t.code),'Invite')+'</div>'+chest
+return invitesHtml()+'<button class="pbtn add" data-open="crews">🔍 Find Crews</button>'+sec('🍳',esc(t.name),t.rank?'#'+t.rank+' of all crews':'')+'<div class="rw2"><span class="grow"><b>'+fmt(t.week_dist)+' m</b> this week<span class="sub">Invite code <b>'+esc(t.code)+'</b></span></span>'+'<button class="pbtn" data-open="invite" data-code="'+esc(t.code)+'">Invite</button>'+'</div>'+chest
 +t.members.map((m,i)=>rankRow(i,esc(m.username)+(m.username==t.owner?' 👑':''),fmt(m.week_dist)+' m',acct&&m.username==acct.user.username?'me':'')).join('')
-+'<div class="rw2"><span class="sub grow">Distance counts for the team you are in when you finish a run.</span>'+btn('tmleave','Leave','danger')+'</div>'}
++'<div class="rw2"><span class="sub grow">Distance counts for the crew you are in when you finish a run.</span>'+btn('tmleave','Leave','danger')+'</div>'}
 
 /* ---------- Challenge detail ---------- */
 async function challengePage(){const code=chView;if(!online()){$('pg').innerHTML=needAcct('swords','Challenge '+esc(code||''),'Someone challenged you! Sign in or create a free account to take it on.');return}
@@ -60,7 +60,7 @@ catch(e){renderInto('cd',sec('swords','Challenge')+failHtml(e)+back)}}
 function acctUI(){if(!ACCT_API)return '<div class="empty">Accounts are not switched on in this build yet.</div>';
 if(online())return '<div class="rw2 col"><div class="hero-card"><b class="orb" data-k="'+CH[sel].i+'"></b><span class="grow"><b>'+esc(acct.user.username)+'</b><span class="sub">Progress is saved to your account and shared across your devices.</span></span></div><span class="acts">'+btn('acctout','Sign Out','alt')+btn('logoutall','Sign Out Everywhere','danger')+'</span></div>';
 const up=acctMode=='up';
-return '<div class="rw2 col"><span class="sub">'+(pendingCode?'Sign in to play the challenge you were sent. ':'')+'An account saves your progress online and unlocks leagues, friends, challenges and teams. Guests can keep playing solo.</span>'
+return '<div class="rw2 col"><span class="sub">'+(pendingCode?'Sign in to play the challenge you were sent. ':'')+'An account saves your progress online and unlocks leagues, friends, challenges and crews. Guests can keep playing solo.</span>'
 +segBar(acctMode,[['in','Sign In'],['up','Create Account']],'acctmode')
 +'<div class="stack"><input id="acU" class="in" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username (shown to other players)" aria-label="Username" value="'+esc(acctU)+'">'
 +'<input id="acP" class="in" type="password" autocomplete="'+(up?'new-password':'current-password')+'" placeholder="Password (8+ characters)" aria-label="Password">'
@@ -96,10 +96,10 @@ else if(a=='chfr')await act(async()=>{const r=await api('/api/challenges',{metho
 else if(a=='frsearch'){const q=val('q');if(q.length<2)return msg('Type at least 2 letters'),true;try{const r=await api('/api/users/search?q='+encodeURIComponent(q)),known=new Set(((NET.friends||{}).friends||[]).map(f=>f.username));$('res').innerHTML=r.users.length?r.users.map(u=>'<div class="rw2"><b>'+esc(u)+'</b>'+(known.has(u)?chip('Friend','ok'):btn('fradd:'+esc(u),'+ Add'))+'</div>').join(''):'<div class="empty">No players found.</div>'}catch(e){msg(acctWhy(e))}}
 else if(a=='fradd')await act(async()=>{await api('/api/requests',{method:'POST',body:{username:v}});msg('Friend Request Sent!');netDrop('friends')},'👥 '+v+' added');
 else if(a=='frdel'){if(!confirm('Remove '+v+' from friends?'))return true;await act(async()=>{await api('/api/friends/remove',{method:'POST',body:{username:v}});netDrop('friends')})}
-else if(a=='tmnew'){const n=val('tmn');await act(async()=>{await api('/api/teams',{method:'POST',body:{name:n}});netDrop('team','teams');loadProfile()},'🍳 Team created - invite your friends!')}
-else if(a=='tmjoin'){const c=val('tmc').toUpperCase();await act(async()=>{await api('/api/teams/join',{method:'POST',body:{code:c}});netDrop('team','teams');loadProfile()},'🍳 Welcome to the team!')}
-else if(a=='tmleave'){if(!confirm('Leave your team?'))return true;await act(async()=>{await api('/api/teams/leave',{method:'POST'});netDrop('team','teams')})}
-else if(a=='tmshare')share('🍳 Join my Bondam Run team! Open the game, go to Friends → Team and enter code '+v,gameUrl());
+else if(a=='tmnew'){const n=val('tmn');await act(async()=>{await api('/api/teams',{method:'POST',body:{name:n}});netDrop('team','teams');loadProfile()},'🍳 Crew created - invite your friends!')}
+else if(a=='tmjoin'){const c=val('tmc').toUpperCase();await act(async()=>{await api('/api/teams/join',{method:'POST',body:{code:c}});netDrop('team','teams');loadProfile()},'🍳 Welcome to the crew!')}
+else if(a=='tmleave'){if(!confirm('Leave your crew?'))return true;await act(async()=>{await api('/api/teams/leave',{method:'POST'});netDrop('team','teams')})}
+else if(a=='tmshare')share('🍳 Join my Bondam Run crew! Open the game, go to Crew → Crew and enter code '+v,gameUrl());
 else if(a=='tmclaim'){const i=+v,t=NET.team&&NET.team.team,c=TEAM_CHEST[i];if(!t||!c||t.week_dist<c.d||tchest.cl.includes(i))return true;if(tchest.w!==t.week)tchest={w:t.week,cl:[]};tchest.cl.push(i);gc+=c.gc;sv();msg('🎁 +'+c.gc+' coins from the team chest!');menu()}
 else if(a=='shield'){if(gc<300)return msg('Need '+(300-gc)+' more coins'),true;try{const r=await api('/api/streak/shield',{method:'POST'});gc-=300;sv();prof.shields=r.shields;msg('🛡️ Streak shield ready')}catch(e){msg(acctWhy(e))}menu()}
 else return false;

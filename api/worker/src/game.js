@@ -395,6 +395,10 @@ export function gameRoutes(h) {
   async function searchUsers(request, env) {
     const { user } = await requireUser(request, env);
     const q = (new URL(request.url).searchParams.get('q') || '').trim().toLowerCase();
+    if (!q && new URL(request.url).searchParams.get('featured')) {
+      const top = (await env.DB.prepare("SELECT u.username FROM scores s JOIN users u ON u.id = s.user_id WHERE s.board = 'all' AND u.id != ? ORDER BY s.best DESC LIMIT 30").bind(user.id).all()).results;
+      return [200, { users: top.map((r) => r.username) }];
+    }
     if (!/^[a-z0-9_]{2,20}$/.test(q)) return [200, { users: [] }];
     const rows = (await env.DB.prepare(
       'SELECT username FROM users WHERE username_lc >= ? AND username_lc < ? AND id != ? ORDER BY username_lc LIMIT 10'
@@ -555,15 +559,62 @@ export function gameRoutes(h) {
     'INSERT INTO profiles (user_id, team_id) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET team_id = excluded.team_id'
   ).bind(uid, teamId).run();
 
+  // Up to 30 crews, most active this week first.
+  async function browseTeams(request, env) {
+    await requireUser(request, env);
+    const q = (new URL(request.url).searchParams.get('q') || '').trim().toLowerCase().slice(0, 20).replace(/[%_\\]/g, '\\$&');
+    const { results } = await env.DB.prepare(
+      `SELECT t.name, COUNT(p.user_id) AS members, COALESCE(MAX(tw.dist), 0) AS dist FROM teams t
+         JOIN profiles p ON p.team_id = t.id
+         LEFT JOIN team_weekly tw ON tw.team_id = t.id AND tw.week = ?
+        WHERE t.name_lc LIKE ? ESCAPE '\\'
+        GROUP BY t.id ORDER BY dist DESC, members DESC LIMIT 30`).bind(weekOf(dayOf(now())), `%${q}%`).all();
+    return [200, { teams: results, max: MAX_TEAM }];
+  }
+
+  async function inviteToTeam(request, env) {
+    const { user } = await requireUser(request, env);
+    const f = await findUser(env, (await readJson(request)).username);
+    const me = await env.DB.prepare('SELECT team_id FROM profiles WHERE user_id = ?').bind(user.id).first();
+    if (!me || !me.team_id) throw new HttpError(409, 'not_in_team');
+    // Only players who have added the sender as a friend can be invited.
+    if (!(await env.DB.prepare('SELECT 1 AS n FROM friends WHERE user_id = ? AND friend_id = ?').bind(f.id, user.id).first()))
+      throw new HttpError(403, 'not_friends');
+    await env.DB.prepare('INSERT OR REPLACE INTO crew_invites (team_id, from_id, to_id, created_at) VALUES (?, ?, ?, ?)')
+      .bind(me.team_id, user.id, f.id, now()).run();
+    return [200, { ok: true }];
+  }
+
+  // GET lists invitations to the player; POST { name } declines one.
+  async function teamInvites(request, env) {
+    const { user } = await requireUser(request, env);
+    const { results } = await env.DB.prepare(
+      `SELECT t.name, u.username AS sender FROM crew_invites i JOIN teams t ON t.id = i.team_id
+         JOIN users u ON u.id = i.from_id WHERE i.to_id = ? ORDER BY i.created_at DESC LIMIT 10`).bind(user.id).all();
+    return [200, { invites: results }];
+  }
+
+  async function declineInvite(request, env) {
+    const { user } = await requireUser(request, env);
+    const name = String((await readJson(request)).name || '').toLowerCase();
+    await env.DB.prepare('DELETE FROM crew_invites WHERE to_id = ? AND team_id IN (SELECT id FROM teams WHERE name_lc = ?)').bind(user.id, name).run();
+    return [200, { ok: true }];
+  }
+
   async function joinTeam(request, env) {
     const { user } = await requireUser(request, env);
-    const code = String((await readJson(request)).code || '').trim().toUpperCase();
-    if (!CODE_RE.test(code)) throw new HttpError(404, 'team_not_found');
-    const t = await env.DB.prepare('SELECT id FROM teams WHERE code = ?').bind(code).first();
+    const b = await readJson(request);
+    const code = String(b.code || '').trim().toUpperCase();
+    // Crews found through search are joined by name; codes still work.
+    if (!b.name && !CODE_RE.test(code)) throw new HttpError(404, 'team_not_found');
+    const t = b.name
+      ? await env.DB.prepare('SELECT id FROM teams WHERE name_lc = ?').bind(String(b.name).toLowerCase()).first()
+      : await env.DB.prepare('SELECT id FROM teams WHERE code = ?').bind(code).first();
     if (!t) throw new HttpError(404, 'team_not_found');
     const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM profiles WHERE team_id = ? AND user_id != ?').bind(t.id, user.id).first();
     if (n.n >= MAX_TEAM) throw new HttpError(409, 'team_full');
     await setTeam(env, user.id, t.id);
+    await env.DB.prepare('DELETE FROM crew_invites WHERE to_id = ?').bind(user.id).run();
     return [200, { team: await teamOf(env, user.id) }];
   }
 
@@ -608,6 +659,10 @@ export function gameRoutes(h) {
       'POST /api/teams/join': joinTeam,
       'POST /api/teams/leave': leaveTeam,
       'GET /api/teams/top': topTeams,
+      'GET /api/teams/browse': browseTeams,
+      'GET /api/teams/invites': teamInvites,
+      'POST /api/teams/invite': inviteToTeam,
+      'POST /api/teams/decline': declineInvite,
     },
     patterns: [
       [/^GET \/api\/challenges\/([A-Za-z0-9]{1,12})$/, getChallenge],
