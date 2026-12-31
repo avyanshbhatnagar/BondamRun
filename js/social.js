@@ -70,7 +70,7 @@ return '<div class="rw2 col"><span class="sub">'+(pendingCode?'Sign in to play t
 function streakHtml(){if(!online()||!prof)return '';return sec('🔥','Streak')+'<div class="rw2 wrap"><span class="grow"><b>'+prof.streak+' day'+(prof.streak==1?'':'s')+'</b> '+(prof.played_today?chip('Done Today ✓','ok'):chip('Run Today to Keep It','gold'))+'<span class="sub">🛡️ Shields: '+prof.shields+' of 2. A shield saves your streak if you miss one day.</span></span>'+(prof.shields<2?btn('shield','Buy Shield · 300 coins'):'')+'</div>'}
 function mePage(){let th='auto';try{th=localStorage.getItem('b3theme')||'auto'}catch(e){}
 $('pg').innerHTML=hero()+sec('id','Account')+acctUI()+streakHtml()
-+sec('🎨','Appearance')+segBar(th,[['auto','Night'],['light','Light'],['dark','Dark']],'theme')
++(online()?pushHtml():'')+sec('🎨','Appearance')+segBar(th,[['auto','Night'],['light','Light'],['dark','Dark']],'theme')
 +sec('🔤','Font')+segBar(fontSel,FONTS,'font')
 +sec('❓','Help')+'<div class="rw2"><span class="grow">How to Play<span class="sub">Controls, the Dosa Gap, and which foods to grab or dodge.</span></span>'+btn('tab:guide','Open Guide')+'</div>'
 +sec('📲','App')+'<div class="rw2"><span class="grow">Install on your phone<span class="sub">Adds Bondam Run to your home screen. On iPhone, use Share → Add to Home Screen.</span></span>'+btn('install','Install')+'</div>'}
@@ -80,8 +80,9 @@ async function playChallenge(code){try{const c=NET.ch&&NET.ch.code==code?NET.ch:
 async function socialAct(a,v){const val=id=>(($(id)||{}).value||'').trim(),act=async(fn,ok)=>{try{await fn();if(ok)msg(ok)}catch(e){msg(acctWhy(e))}menu()};
 if(a=='acctmode'){acctU=val('acU')||acctU;acctMode=v;acctErr='';menu()}
 else if(a=='acctgo')acctGo();
-else if(a=='acctout')acctOut();
-else if(a=='logoutall'){if(!confirm('Sign out on every device?'))return true;try{await api('/api/logout-all',{method:'POST'})}catch(e){}acctOut()}
+else if(a=='push')togglePush();
+else if(a=='acctout')disablePush().finally(acctOut);
+else if(a=='logoutall'){if(!confirm('Sign out on every device?'))return true;await disablePush();try{await api('/api/logout-all',{method:'POST'})}catch(e){}acctOut()}
 else if(a=='lgv'){lgView=v;menu()}
 else if(a=='frv'){frView=v;menu()}
 else if(a=='retry'){NET={};menu()}

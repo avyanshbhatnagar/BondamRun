@@ -1,4 +1,5 @@
 import { nameBlocked } from './names.js';
+import { vapidKey, pushHost, notifyDare } from './push.js';
 /**
  * Bondam Run - game routes: runs, leaderboards, weekly leagues, streaks, cloud save,
  * friends, challenges and teams. Registered by index.js, which passes its helpers in `h`.
@@ -346,6 +347,27 @@ export function gameRoutes(h) {
 
   /* ------------------------------------------------------------ challenges */
 
+  async function pushKey(request, env) {
+    await requireUser(request, env);
+    return [200, { key: (await vapidKey(env)).pub }];
+  }
+
+  async function pushSub(request, env) {
+    const { user } = await requireUser(request, env);
+    const { endpoint, off } = await readJson(request);
+    if (typeof endpoint !== 'string' || !pushHost(endpoint)) throw new HttpError(400, 'invalid_endpoint');
+    if (off) {
+      await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ? AND user_id = ?').bind(endpoint, user.id).run();
+    } else {
+      // Keep the five newest devices per player.
+      await env.DB.batch([
+        env.DB.prepare('INSERT OR REPLACE INTO push_subs (endpoint, user_id, created_at) VALUES (?, ?, ?)').bind(endpoint, user.id, now()),
+        env.DB.prepare('DELETE FROM push_subs WHERE user_id = ?1 AND endpoint NOT IN (SELECT endpoint FROM push_subs WHERE user_id = ?1 ORDER BY created_at DESC LIMIT 5)').bind(user.id),
+      ]);
+    }
+    return [200, { ok: true }];
+  }
+
   async function createChallenge(request, env) {
     const { user } = await requireUser(request, env);
     const b = await readJson(request);
@@ -383,6 +405,7 @@ export function gameRoutes(h) {
       ).bind(id, t, ...invite, user.id));
     }
     await env.DB.batch(stmts);
+    if (invite.length) await notifyDare(env, user.id, invite).catch(() => {});
     return [201, { code, seed, mods, expires_at: expires }];
   }
 
@@ -518,6 +541,8 @@ export function gameRoutes(h) {
       'GET /api/users/search': searchUsers,
       'GET /api/challenges': myChallenges,
       'POST /api/challenges': createChallenge,
+      'GET /api/push/key': pushKey,
+      'POST /api/push': pushSub,
       'GET /api/teams/me': myTeam,
       'POST /api/teams': createTeam,
       'POST /api/teams/join': joinTeam,
