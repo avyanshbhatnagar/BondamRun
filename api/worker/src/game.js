@@ -349,6 +349,17 @@ export function gameRoutes(h) {
     ]);
   }
 
+  // The selected runner of each named player, for their pictures.
+  async function getRunners(request, env) {
+    await requireUser(request, env);
+    const names = [...new Set((new URL(request.url).searchParams.get('names') || '').toLowerCase().split(','))].filter(Boolean).slice(0, 40);
+    if (!names.length) return [200, { runners: {} }];
+    const { results } = await env.DB.prepare(
+      `SELECT u.username, CASE WHEN json_valid(p.data) THEN json_extract(p.data, '$.sel') END AS sel
+         FROM users u LEFT JOIN progress p ON p.user_id = u.id WHERE u.username_lc IN (${names.map(() => '?').join(',')})`).bind(...names).all();
+    return [200, { runners: Object.fromEntries(results.map((r) => [r.username.toLowerCase(), Math.max(0, Math.floor(Number(r.sel) || 0))])) }];
+  }
+
   async function listRequests(request, env) {
     const { user } = await requireUser(request, env);
     const { results } = await env.DB.prepare(
@@ -673,6 +684,7 @@ export function gameRoutes(h) {
       'GET /api/push/key': pushKey,
       'GET /api/player': getPlayer,
       'GET /api/requests': listRequests,
+      'GET /api/runners': getRunners,
       'POST /api/requests': friendRequest,
       'POST /api/push': pushSub,
       'GET /api/teams/me': myTeam,

@@ -1,5 +1,5 @@
 // Remaining redesign pieces: map path, account tiles, gear pictures and the add-friend circle.
-const LANDMARK={delhi:'🏰',hyderabad:'🕌',mumbai:'🌉',paris:'🗼',dubai:'🏙️',london:'🎡',york:'🗽',tokyo:'⛩️',rome:'🏛️',sydney:'⛵',singapore:'🦁',agra:'🕌',jaipur:'🏯'};
+const LANDMARK={delhi:'🏰',hyderabad:'🕌',mumbai:'🌉',paris:'🗼',dubai:'🏙️',london:'🎡',york:'🗽',tokyo:'⛩️',rome:'🏛️',sydney:'⛵',singapore:'🦁',agra:'🕌',jaipur:'🏯',forest:'🌳',park:'🌳',trail:'🥾',marine:'🌊',beach:'🏖️',harbour:'⚓',river:'🛶',lake:'🦢',fort:'🏰',bridge:'🌉',temple:'🛕',market:'🛍️',garden:'🌷',hill:'⛰️'};
 let TR,thumbs={};
 // A picture of the selected runner wearing one kind of gear.
 function gearThumb(gear){const key=CH[sel].i+gear;if(thumbs[key])return thumbs[key];
@@ -10,7 +10,7 @@ const url=TR.domElement.toDataURL();IS.children.forEach((o,i)=>o.visible=vis[i])
 const tile=(a,icon,name)=>'<button class="tl" data-a="'+a+'"><span>'+icon+'</span>'+name+'</button>';
 function mapPath(pg){const rows=[...pg.querySelectorAll('.route-entry')];if(!rows.length||pg.querySelector('.mpath'))return;
 const d=document.createElement('div');d.className='mpath';
-d.innerHTML=rows.map(r=>{const b=r.querySelector('[data-a]'),h=r.querySelector('.route-heading'),name=((h&&h.firstElementChild)||h||r).textContent.replace(/[\d.]+\s*km.*$/,'').trim(),k=Object.keys(LANDMARK).find(k=>r.textContent.toLowerCase().includes(k));return b?'<button data-a="'+esc(b.dataset.a)+'"><span>'+(LANDMARK[k]||'📍')+'</span><small>'+esc(name.split('·')[0].slice(0,34))+'</small></button>':''}).join('');
+d.innerHTML=rows.map(r=>{const b=r.querySelector('[data-a]'),h=r.querySelector('.route-heading'),name=((h&&h.firstElementChild)||h||r).textContent.replace(/[\d.]+\s*km.*$/,'').trim(),k=Object.keys(LANDMARK).find(k=>r.textContent.toLowerCase().includes(k));return b?'<button data-a="'+esc(b.dataset.a)+'"><span>'+(LANDMARK[k]||'🏁')+'</span><small>'+esc(name.split('·')[0].slice(0,34))+'</small></button>':''}).join('');
 const list=pg.querySelector('.route-list');if(list)list.before(d)}
 function accountTiles(pg){const seg=pg.querySelector('[data-a^="theme:"]');if(!seg||pg.querySelector('.tiles'))return;
 const th=document.documentElement.dataset.theme||'auto',nextTh={auto:'light',light:'dark',dark:'auto'}[th],fi=FONTS.findIndex(f=>f[0]==fontSel);

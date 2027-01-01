@@ -43,12 +43,24 @@ const LA=(k,d)=>av(A.L[k]||d,B.L[k]||d);
 g.userData.arms=g.userData.arms||[];_addLimbs(g,lm,{hx:LA('hx',0),hy:LA('hy',0),hz:LA('hz',0),ax:LA('ax',0),ay:LA('ay',0),az:LA('az',0)});
 g.scale.setScalar(av(A.sc,B.sc))}
 let _addLimbs=null;
+const SNACK={jalebi:[16751903,'ring'],vada:[12155438,'ring'],idli:[16052708,'disc'],samosa:[14260797,'cone'],jamun:[8006166,'ball'],laddu:[16758062,'ball'],modak:[16773316,'drop'],puri:[14198346,'ball'],momo:[15853523,'drop'],tikka:[16761178,'cube'],lassi:[16765514,'cup'],kulfi:[16177064,'cone'],dhokla:[16769357,'cube'],pakora:[13140523,'drop'],rasgulla:[16777215,'ball'],chai:[12876362,'cup']};
+function snack(g,k){const [col,sh]=SNACK[k],m=new THREE.MeshStandardMaterial({color:col,roughness:.45}),add=(geo,mat,x,y,z)=>{const o=bo(geo,mat,x,y,z);g.add(o);return o};let z=.74;
+if(sh=='ball')add(new THREE.SphereGeometry(.82,18,14),m,0,0,0);
+if(sh=='disc'){add(new THREE.SphereGeometry(.88,18,14),m,0,0,0).scale.set(1,.72,.8);z=.66}
+if(sh=='ring'){add(new THREE.TorusGeometry(.56,.3,12,28),m,0,0,0);z=.24}
+if(sh=='cone'){add(new THREE.ConeGeometry(.9,1.6,k=='kulfi'?16:4),m,0,.08,0).rotation.y=Math.PI/4;z=.52}
+if(sh=='drop'){add(new THREE.SphereGeometry(.76,18,14),m,0,-.08,0);add(new THREE.ConeGeometry(.36,.6,12),m,0,.8,0);z=.68}
+if(sh=='cube'){add(new THREE.BoxGeometry(1.3,1.2,1),m,0,0,0);z=.52}
+if(sh=='cup'){add(new THREE.CylinderGeometry(.68,.5,1.35,20),m,0,0,0);add(new THREE.CylinderGeometry(.7,.7,.12,20),orbM.white,0,.7,0);add(new THREE.CylinderGeometry(.05,.05,.7,8),orbM.gold,.28,1,0).rotation.z=-.3;z=.64}
+const ey=sh=='ring'?.52:.16;[-.24,.24].forEach(x=>{add(new THREE.SphereGeometry(.14,10,8),orbM.white,x,ey,z);add(new THREE.SphereGeometry(.07,8,6),orbM.black,x,ey,z+.12)});
+_addLimbs(g,m,sh=='ring'||sh=='cone'?{ax:.6}:undefined);g.scale.setScalar(.62)}
 function mkOrb(k){_addLimbs=addLimbs;const g=new THREE.Group();
 function addLimbs(g,mat,o){mat=mat||orbM.skin;o=o||{};const hx=o.hx!==undefined?o.hx:.32,hy=o.hy!==undefined?o.hy:-.62,ax=o.ax!==undefined?o.ax:.76,ay=o.ay!==undefined?o.ay:.15;const legs=[],arms=[];
 [-hx,hx].forEach(x=>{const hip=new THREE.Group();hip.position.set(x,hy,o.hz||0);hip.add(bo(new THREE.CylinderGeometry(.09,.07,.55,8),(x>0&&o.matR?o.matR:mat),0,-.275,0));hip.add(bo(new THREE.SphereGeometry(.1,8,6),orbM.black,0,-.56,.05));g.add(hip);legs.push(hip)});
 [-ax,ax].forEach(x=>{const sh=new THREE.Group();sh.position.set(x,ay,o.az||0);sh.add(bo(new THREE.CylinderGeometry(.08,.06,.5,8),(x>0&&o.matR?o.matR:mat),0,-.25,0));sh.add(bo(new THREE.SphereGeometry(.09,8,6),(x>0&&o.matR?o.matR:mat),0,-.5,0));g.add(sh);arms.push(sh)});
 g.userData.legs=legs;g.userData.arms=arms}
-if(k=='bonda'){g.add(bo(new THREE.SphereGeometry(.85,14,10),orbM.skin,0,0,0));[-.28,.28].forEach(x=>{g.add(bo(new THREE.SphereGeometry(.13,8,6),orbM.white,x,.18,.74));g.add(bo(new THREE.SphereGeometry(.06,6,4),orbM.black,x,.18,.86))});addLimbs(g);g.scale.setScalar(.62)}
+if(SNACK[k]){snack(g,k)}
+else if(k=='bonda'){g.add(bo(new THREE.SphereGeometry(.85,14,10),orbM.skin,0,0,0));[-.28,.28].forEach(x=>{g.add(bo(new THREE.SphereGeometry(.13,8,6),orbM.white,x,.18,.74));g.add(bo(new THREE.SphereGeometry(.06,6,4),orbM.black,x,.18,.86))});addLimbs(g);g.scale.setScalar(.62)}
 else if(k=='trail'||k=='sunset'){const trail=k=='trail',skin=M(trail?0xd9a04b:0xe48b52,{roughness:.55}),accent=M(trail?0x32825a:0x9146a5,{roughness:.7});
 g.add(bo(new THREE.SphereGeometry(.85,14,10),skin,0,0,0));
 const band=bo(new THREE.TorusGeometry(.79,.095,8,24),accent,0,.38,0);band.rotation.x=Math.PI/2;g.add(band);
@@ -111,7 +123,7 @@ else if(k=='gift'){g.add(bo(new THREE.BoxGeometry(1,.75,.8),M(0x7d49d0,{roughnes
 g.rotation.set(-.16,.5,0);return g}
 const ORBK=['bonda','zap','turtle','chilli','kaapi','lifesaver','basket','people','swords','sliders','id','flag','medal','coin','spin','trophy','target','event','grill','party','mystery','knife','panipuri','merge','calendar','palette','anvil','gift','trail','sunset'];
 const IS=new THREE.Scene();IS.add(new THREE.HemisphereLight(0xffffff,0x333333,1.15));const idl=new THREE.DirectionalLight(0xffffff,.55);idl.position.set(1,2,3);IS.add(idl);
-const ORB={};ORBK.forEach(k=>{const g=mkOrb(k);g.visible=false;IS.add(g);ORB[k]=g});
+ORBK.push(...Object.keys(SNACK));const ORB={};ORBK.forEach(k=>{const g=mkOrb(k);g.visible=false;IS.add(g);ORB[k]=g});
 {const g=new THREE.Group(),o=dosa.clone();o.visible=true;o.position.set(0,0,0);o.rotation.set(0,Math.PI,0);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),k=1.6/Math.max(z.x,z.y);o.scale.multiplyScalar(k);o.position.copy(c).multiplyScalar(-k);g.add(o);g.visible=false;IS.add(g);ORB.dosa=g;ORBK.push('dosa')}
 let auraSel='#7c4dff';try{auraSel=localStorage.getItem('b3aura')||auraSel}catch(e){}
 let gearSel='none',moveSel='run',worn=[];try{gearSel=localStorage.getItem('b3gear')||gearSel;moveSel=localStorage.getItem('b3move')||moveSel}catch(e){}
